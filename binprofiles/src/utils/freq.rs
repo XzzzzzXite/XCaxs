@@ -206,6 +206,11 @@ pub fn setgamefreqppm() {
         return;
     }
 
+    if Path::new("/data/adb/.config/XCaxs/API/thermal_cap").exists() {
+        setfreqppm();
+        return;
+    }
+
     unshield_cpu_freq_nodes();
 
     let litemode = get_litemode();
@@ -247,6 +252,11 @@ pub fn setgamefreqppm() {
 }
 
 pub fn setgamefreq() {
+    if Path::new("/data/adb/.config/XCaxs/API/thermal_cap").exists() {
+        setfreq();
+        return;
+    }
+
     unshield_cpu_freq_nodes();
 
     let litemode = get_litemode();

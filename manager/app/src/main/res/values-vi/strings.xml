@@ -36,7 +36,7 @@
     <string name="cd_return">Quay lại</string>
     <string name="cd_scan_icon">Quét biểu tượng</string>
     <string name="cd_search">Tìm kiếm</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Hình nền thiết bị</string>
     <string name="charging_threshold">Ngưỡng sạc</string>
     <string name="charging_threshold_desc">Tự động bắt đầu sạc khi pin dưới ngưỡng</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Thông tin ứng dụng</string>
     <string name="str_app_specific_settings_will_ove">Cài đặt riêng cho ứng dụng sẽ ghi đè cài đặt chung, giữ mặc định sẽ kế thừa cấu hình chung</string>
     <string name="str_apply_add_on_configurations_ta">Áp dụng cấu hình tối ưu bổ sung phù hợp với thiết bị; nếu trò chơi giảm hiệu suất, hãy thử tắt mục tối ưu tương ứng</string>
-    <string name="str_archhaven_devs">Đội phát triển ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Tác giả</string>
     <string name="str_auto_mode">Chế độ tự động</string>
     <string name="str_available_nodes">Nút mục tiêu khả dụng (%1$d)</string>

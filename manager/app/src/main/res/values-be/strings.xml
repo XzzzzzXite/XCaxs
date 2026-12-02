@@ -36,7 +36,7 @@
     <string name="cd_return">Вярнуцца</string>
     <string name="cd_scan_icon">Сканаваць значок</string>
     <string name="cd_search">Пошук</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Шпалеры прылады</string>
     <string name="charging_threshold">Парог зарада</string>
     <string name="charging_threshold_desc">Аўтаматычна пачынаць зарадку, калі ўзровень батарэі ніжэйшы за парог</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">Інфармацыя пра прыкладанне</string>
     <string name="str_app_specific_settings_will_ove">Настройкі для канкрэтнага прыкладання перакрываюць глабальныя; калі пакінуць па змаўчанні, будзе выкарыстана глабальная канфігурацыя</string>
     <string name="str_apply_add_on_configurations_ta">Прымяніць дадатковыя аптымізацыі, адаптаваныя да прылады; калі ў гульні зніжаецца прадукцыйнасць, паспрабуйце адключыць адпаведныя пункты</string>
-    <string name="str_archhaven_devs">Каманда распрацоўшчыкаў ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Аўтар</string>
     <string name="str_auto_mode">Аўтаматычны рэжым</string>
     <string name="str_available_nodes">Даступныя мэтавыя вузлы (%1$d)</string>

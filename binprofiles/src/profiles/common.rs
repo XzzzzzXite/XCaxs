@@ -229,23 +229,108 @@ pub fn apply_common_tweaks(tweaks: &CommonTweaks) {
     }
 }
 
-/// Oppo/Oplus/Realme touch panel latency knobs (step 6.5).
+/// Cross-vendor touch latency & responsiveness tuning (step 6.5).
 ///
-/// `gaming = true` lowers the touch latency limits and enables the game switch;
-/// `false` restores the stock behaviour when the profile is left.
-pub fn apply_touchpanel(gaming: bool) {
-    let path = "/proc/touchpanel";
-    if !Path::new(path).exists() {
-        return;
+/// Supported modes:
+/// - `"default"` / `"off"`: restore stock touch driver limits and boost state.
+/// - `"responsive"`: enable low-latency gaming switch & balanced touch boost.
+/// - `"esports"`: enable gaming switch, edge-limit lift, and higher touch boost.
+pub fn apply_touch_profile(mode: &str) {
+    let norm = mode.trim().to_ascii_lowercase();
+    let tier = match norm.as_str() {
+        "esports" | "aggressive" => "esports",
+        "responsive" | "gaming" | "fast" => "responsive",
+        _ => "default",
+    };
+
+    let gaming = tier != "default";
+
+    // 1. Oplus / Realme / OnePlus (`/proc/touchpanel`)
+    let oplus_dir = "/proc/touchpanel";
+    if Path::new(oplus_dir).exists() {
+        let (switch, limit, direction) = if gaming { ("1", "0", "1") } else { ("0", "1", "0") };
+        write_lock(switch, &format!("{oplus_dir}/game_switch_enable"));
+        write_lock(limit, &format!("{oplus_dir}/oplus_tp_limit_enable"));
+        write_lock(limit, &format!("{oplus_dir}/oppo_tp_limit_enable"));
+        write_lock(direction, &format!("{oplus_dir}/oplus_tp_direction"));
+        write_lock(direction, &format!("{oplus_dir}/oppo_tp_direction"));
     }
 
-    let (switch, limit, direction) = if gaming { ("1", "0", "1") } else { ("0", "1", "0") };
+    // 2. Xiaomi / POCO / Redmi / FocalTech / Goodix driver nodes
+    let bump_val = if gaming { "1" } else { "0" };
+    for node in [
+        "/sys/class/touch/touch_dev/bump_sample_rate",
+        "/sys/class/touch/tp_dev/bump_sample_rate",
+        "/sys/devices/virtual/touch/touch_dev/bump_sample_rate",
+        "/sys/module/goodix_ts/parameters/touch_game_mode",
+        "/sys/devices/platform/goodix_ts.0/game_mode",
+        "/proc/fts_touch/fts_game_mode",
+    ] {
+        if Path::new(node).exists() {
+            write_lock(bump_val, node);
+        }
+    }
 
-    write_lock(switch, &format!("{}/game_switch_enable", path));
-    write_lock(limit, &format!("{}/oplus_tp_limit_enable", path));
-    write_lock(limit, &format!("{}/oppo_tp_limit_enable", path));
-    write_lock(direction, &format!("{}/oplus_tp_direction", path));
-    write_lock(direction, &format!("{}/oppo_tp_direction", path));
+    // 3. Samsung TSP (`cmd_list` check prevents sending unsupported commands)
+    for tsp_dir in ["/sys/class/sec/tsp", "/sys/devices/virtual/sec/tsp"] {
+        let cmd_path = format!("{tsp_dir}/cmd");
+        let list_path = format!("{tsp_dir}/cmd_list");
+        if Path::new(&cmd_path).exists() && Path::new(&list_path).exists() {
+            if let Ok(list) = std::fs::read_to_string(&list_path) {
+                if list.lines().any(|l| l.trim() == "set_game_mode") {
+                    write_lock(
+                        if gaming { "set_game_mode,1" } else { "set_game_mode,0" },
+                        &cmd_path,
+                    );
+                }
+            }
+        }
+    }
+
+    // 4. Universal kernel input / touch boost parameters
+    for node in [
+        "/sys/module/msm_performance/parameters/touchboost",
+        "/sys/power/pnpmgr/touch_boost",
+        "/sys/module/cpu_boost/parameters/input_boost_enabled",
+        "/sys/devices/system/cpu/cpu_boost/sched_boost_on_input",
+    ] {
+        if Path::new(node).exists() {
+            write_lock(if gaming { "1" } else { "0" }, node);
+        }
+    }
+
+    let boost_ms = match tier {
+        "esports" => "80",
+        "responsive" => "40",
+        _ => "30",
+    };
+    for node in [
+        "/sys/module/cpu_boost/parameters/input_boost_ms",
+        "/sys/devices/system/cpu/cpu_boost/input_boost_ms",
+    ] {
+        if Path::new(node).exists() {
+            write_lock(boost_ms, node);
+        }
+    }
+}
+
+/// Profile step 6.5 entry point: applies global `touch_profile` in Balanced,
+/// or enforces at least `"responsive"` while gaming (upgraded to `"esports"`
+/// if selected in global config).
+pub fn apply_touchpanel(gaming: bool) {
+    let global_touch = cfg().touch_profile.trim().to_ascii_lowercase();
+    if gaming {
+        let mode = if global_touch == "esports" {
+            "esports"
+        } else {
+            "responsive"
+        };
+        apply_touch_profile(mode);
+    } else if global_touch == "responsive" || global_touch == "esports" {
+        apply_touch_profile(&global_touch);
+    } else {
+        apply_touch_profile("default");
+    }
 }
 
 /// Step 9: drop the page cache, once nothing else is left to write.

@@ -128,7 +128,10 @@ private val TWEAK_ROW_ITEMS: Map<String, Int> = mapOf(
     "tweaks.section_addons" to 8,
     "tweaks.section_performance" to 1,
     "tweaks.section_power_thermal" to 6,
+    "tweaks.smart_thermal_guard" to 7,
+    "tweaks.smart_thermal_threshold" to 7,
     "tweaks.thermalcore" to 7,
+    "tweaks.touch_profile" to 4,
 )
 
 @Composable
@@ -497,6 +500,30 @@ fun TweakScreen(
                                 }
                             }
                             add {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.touch_profile") {
+                                    val touchModes = listOf(
+                                        stringResource(R.string.touch_profile_default),
+                                        stringResource(R.string.touch_profile_responsive),
+                                        stringResource(R.string.touch_profile_esports)
+                                    )
+                                    val touchValues = listOf("default", "responsive", "esports")
+                                    ExpressiveDropdownItem(
+                                        icon = Icons.Rounded.TouchApp,
+                                        title = stringResource(R.string.touch_profile_title),
+                                        summary = stringResource(R.string.touch_profile_desc),
+                                        items = touchModes,
+                                        selectedIndex = touchValues.indexOfFirst {
+                                            it.equals(viewModel.touchProfileState, ignoreCase = true)
+                                        }.coerceAtLeast(0),
+                                        onItemSelected = { index ->
+                                            viewModel.updateTouchProfile(touchValues[index])
+                                        },
+                                        focusKey = "tweaks.touch_profile",
+                                        focusIndex = 4
+                                    )
+                                }
+                            }
+                            add {
                                 JumpRow(activeId = jumpPulse, entryId = "tweaks.governors") {
                                     ExpressiveListItem(
                                         leadingContent = { LeadingIcon(icon = Icons.Filled.Ballot) },
@@ -626,10 +653,10 @@ fun TweakScreen(
 
             item { JumpRow(activeId = jumpPulse, entryId = "tweaks.section_power_thermal", highlightShape = azShape(14.dp)) { TweaksSectionTitle(text = stringResource(R.string.section_power_thermal)) } }
             item {
-                if (viewModel.thermalState != null) {
+                if (viewModel.thermalState != null && viewModel.smartThermalGuardState != null) {
                     ExpressiveList(
-                        content = listOf(
-                            {
+                        content = buildList {
+                            add {
                                 JumpRow(activeId = jumpPulse, entryId = "tweaks.bypass_charge") {
                                     ExpressiveListItem(
                                         leadingContent = { LeadingIcon(icon = Icons.Filled.Cable) },
@@ -641,8 +668,8 @@ fun TweakScreen(
                                         focusIndex = 7
                                     )
                                 }
-                            },
-                            {
+                            }
+                            add {
                                 JumpRow(activeId = jumpPulse, entryId = "tweaks.thermalcore") {
                                     ExpressiveSwitchItem(
                                         icon = Icons.Filled.ThermostatAuto,
@@ -655,7 +682,43 @@ fun TweakScreen(
                                     )
                                 }
                             }
-                        )
+                            add {
+                                JumpRow(activeId = jumpPulse, entryId = "tweaks.smart_thermal_guard") {
+                                    ExpressiveSwitchItem(
+                                        icon = Icons.Rounded.Thermostat,
+                                        title = stringResource(R.string.smart_thermal_guard),
+                                        summary = stringResource(R.string.smart_thermal_guard_desc),
+                                        checked = viewModel.smartThermalGuardState!!,
+                                        onCheckedChange = { viewModel.updateSmartThermalGuard(it) },
+                                        focusKey = "tweaks.smart_thermal_guard",
+                                        focusIndex = 7
+                                    )
+                                }
+                            }
+                            if (viewModel.smartThermalGuardState == true) {
+                                add {
+                                    JumpRow(activeId = jumpPulse, entryId = "tweaks.smart_thermal_threshold") {
+                                        var thresholdPos by remember(viewModel.smartThermalThresholdC) {
+                                            mutableFloatStateOf(viewModel.smartThermalThresholdC.toFloat())
+                                        }
+                                        val selectedDeg = thresholdPos.roundToInt().coerceIn(38, 55)
+                                        ExpressiveSliderItem(
+                                            icon = Icons.Rounded.ThermostatAuto,
+                                            title = stringResource(R.string.smart_thermal_threshold),
+                                            subtitle = stringResource(R.string.smart_thermal_threshold_desc, selectedDeg),
+                                            badgeText = "${selectedDeg}°C",
+                                            sliderPosition = thresholdPos,
+                                            valueRange = 38f..55f,
+                                            steps = 16,
+                                            onValueChange = { thresholdPos = it },
+                                            onValueChangeFinished = {
+                                                viewModel.updateSmartThermalThreshold(thresholdPos.roundToInt())
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     )
                 } else {
                     SectionLoadingIndicator()

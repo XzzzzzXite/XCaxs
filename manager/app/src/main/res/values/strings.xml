@@ -36,7 +36,7 @@
     <string name="cd_return">Return</string>
     <string name="cd_scan_icon">Scan Icon</string>
     <string name="cd_search">Search</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Device Wallpaper</string>
     <string name="charging_threshold">Charging Threshold</string>
     <string name="charging_threshold_desc">Automatically start charging when battery drops below the threshold</string>
@@ -472,7 +472,7 @@
     <string name="str_app_info">App Info</string>
     <string name="str_app_specific_settings_will_ove">App-specific settings will override global settings; keep default to inherit global configuration</string>
     <string name="str_apply_add_on_configurations_ta">Apply additional optimization configurations tailored to the device. If a game experiences performance drops, try disabling the corresponding optimization.</string>
-    <string name="str_archhaven_devs">ArchHaven Developers</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Author</string>
     <string name="str_auto_mode">Auto Mode</string>
     <string name="str_available_nodes">Available Target Nodes (%1$d)</string>
@@ -729,4 +729,22 @@
     <string name="media_editor_trim">Trim Video</string>
     <string name="media_editor_max_duration">Max %1$ds</string>
     <string name="media_editor_export_failed">Failed to save media</string>
+    <string name="touch_profile_title">Touch &amp; SensiCaxs Tuning</string>
+    <string name="touch_profile_desc">Cross-vendor touch sampling and input boost responsiveness profile</string>
+    <string name="touch_profile_app_title">Touch Sensitivity (SensiCaxs)</string>
+    <string name="touch_profile_app_desc">Override global touch responsiveness when this app is running</string>
+    <string name="touch_profile_default">Default</string>
+    <string name="touch_profile_off">Off (Stock)</string>
+    <string name="touch_profile_responsive">Responsive</string>
+    <string name="touch_profile_esports">Esports</string>
+    <string name="smart_thermal_guard">Smart Thermal Guard</string>
+    <string name="smart_thermal_guard_desc">Automatically step down performance clocks mid-game if temperature passes the threshold</string>
+    <string name="smart_thermal_threshold">Thermal Step-Down Threshold</string>
+    <string name="smart_thermal_threshold_desc">Step down performance clocks at %1$d°C (resumes 3°C cooler)</string>
+    <string name="app_profile_override">Profile Override</string>
+    <string name="app_profile_override_desc">Choose which performance tier runs automatically for this app</string>
+    <string name="app_profile_default">Default (Performance)</string>
+    <string name="app_profile_performance">Performance</string>
+    <string name="app_profile_balanced">Balanced</string>
+    <string name="app_profile_eco">Eco / Download</string>
 </resources>

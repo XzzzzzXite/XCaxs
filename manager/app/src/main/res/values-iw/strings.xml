@@ -36,7 +36,7 @@
     <string name="cd_return">חזרה</string>
     <string name="cd_scan_icon">סרוק סמל</string>
     <string name="cd_search">חיפוש</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">רקע מכשיר</string>
     <string name="charging_threshold">סף טעינה</string>
     <string name="charging_threshold_desc">טעינה אוטומטית כאשר רמת הסוללה נמוכה מהסף</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">מידע אפליקציה</string>
     <string name="str_app_specific_settings_will_ove">הגדרות ייעודיות לאפליקציה ידרסו הגדרות גלובליות; השארת ברירת מחדל תוריש הגדרות גלובליות</string>
     <string name="str_apply_add_on_configurations_ta">החל תצורות אופטימיזציה נוספות המותאמות למכשיר; אם המשחק חווה ירידה בביצועים, נסה לכבות את האופטימיזציה המתאימה</string>
-    <string name="str_archhaven_devs">צוות הפיתוח ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">מחבר</string>
     <string name="str_auto_mode">מצב אוטומטי</string>
     <string name="str_available_nodes">צמתים זמינים (%1$d)</string>

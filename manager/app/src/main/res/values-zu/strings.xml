@@ -36,7 +36,7 @@
     <string name="cd_return">Buyela</string>
     <string name="cd_scan_icon">Skena isithonjana</string>
     <string name="cd_search">Sesha</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">I-wallpaper yedivayisi</string>
     <string name="charging_threshold">Umkhawulo wokushaja</string>
     <string name="charging_threshold_desc">I-voltage yebhethri uma ingaphansi komkhawulo izoqala ukushaja ngokuzenzakalelayo</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Ulwazi lwesicelo</string>
     <string name="str_app_specific_settings_will_ove">Izilungiselelo ezikhethekile zesicelo zizokwemboza izilungiselelo ezijwayelekile; ukugcina okuzenzakalelayo kuzothola ukuhlelwa okujwayelekile</string>
     <string name="str_apply_add_on_configurations_ta">Faka ukuhlelwa okungeziwe okuhambisana nedivayisi; uma umdlalo wehlisa ukusebenza, zama ukuvala into ehambisanayo</string>
-    <string name="str_archhaven_devs">Ithimba labathuthukisi be-ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Umbhali</string>
     <string name="str_auto_mode">Imodi ezenzakalelayo</string>
     <string name="str_available_nodes">Amanodi atholakalayo (%1$d)</string>

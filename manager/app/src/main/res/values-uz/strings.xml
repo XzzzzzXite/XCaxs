@@ -36,7 +36,7 @@
     <string name="cd_return">Qaytish</string>
     <string name="cd_scan_icon">Belgini skanerlash</string>
     <string name="cd_search">Qidirish</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Qurilma fon rasmi</string>
     <string name="charging_threshold">Zaryadlash chegarasi</string>
     <string name="charging_threshold_desc">Batareya zaryadi chegaradan pastga tushganda avtomatik zaryadlashni boshlash</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Ilova ma’lumoti</string>
     <string name="str_app_specific_settings_will_ove">Ilovaga xos sozlamalar global sozlamalarni bekor qiladi; standart holatida global konfiguratsiya meros qilib olinadi</string>
     <string name="str_apply_add_on_configurations_ta">Qurilmaga mos qo‘shimcha optimallashtirish konfiguratsiyalarini qo‘llash; agar o‘yinda ishlash pasayishi kuzatilsa, tegishli optimallashtirishni o‘chirib ko‘ring</string>
-    <string name="str_archhaven_devs">ArchHaven ishlab chiqarish jamoasi</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Muallif</string>
     <string name="str_auto_mode">Avtomatik rejim</string>
     <string name="str_available_nodes">Mavjud maqsadli tugunlar (%1$d)</string>

@@ -102,6 +102,9 @@ class TweakViewModel : ViewModel() {
     var currentRenderer by mutableStateOf<String?>(null)
     var currentRefreshRate by mutableStateOf<Int?>(null)
     var thermalState by mutableStateOf<Boolean?>(null)
+    var smartThermalGuardState by mutableStateOf<Boolean?>(null)
+    var smartThermalThresholdC by mutableStateOf(45)
+    var touchProfileState by mutableStateOf("default")
     
     var isRendererLoading by mutableStateOf(false)
         private set
@@ -131,6 +134,9 @@ class TweakViewModel : ViewModel() {
         "disable_thermal",
         "use_fpsgo",
         "standby_chg",
+        "touch_profile",
+        "smart_thermal_guard",
+        "smart_thermal_threshold_c",
         "preload_budget",
         "custom_default_cpu_gov",
         "custom_powersave_cpu_gov",
@@ -301,6 +307,9 @@ class TweakViewModel : ViewModel() {
                 dndState = cfg.dnd
                 fstrimState = cfg.fstrim
                 thermalState = cfg.thermalcore
+                smartThermalGuardState = cfg.smartThermalGuard
+                smartThermalThresholdC = cfg.smartThermalThresholdC.coerceIn(38, 55)
+                touchProfileState = cfg.touchProfile.ifBlank { "default" }
 
                 refreshDisplayState(context)
             }
@@ -578,6 +587,33 @@ class TweakViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             ConfigUtils.setBool("thermalcore", checked)
             Shell.cmd("/data/adb/modules/XCaxs/system/bin/sys.xcaxs-profilesettings setthermalcore ${if (checked) "1" else "0"}").exec()
+        }
+    }
+
+    fun updateSmartThermalGuard(checked: Boolean) {
+        smartThermalGuardState = checked
+        viewModelScope.launch(Dispatchers.IO) {
+            ConfigUtils.setBool("smart_thermal_guard", checked)
+        }
+    }
+
+    fun updateSmartThermalThreshold(celsius: Int) {
+        val clamped = celsius.coerceIn(38, 55)
+        smartThermalThresholdC = clamped
+        viewModelScope.launch(Dispatchers.IO) {
+            ConfigUtils.set("smart_thermal_threshold_c", clamped.toString())
+        }
+    }
+
+    fun updateTouchProfile(mode: String) {
+        val normalized = when (mode.trim().lowercase()) {
+            "responsive", "esports" -> mode.trim().lowercase()
+            else -> "default"
+        }
+        touchProfileState = normalized
+        viewModelScope.launch(Dispatchers.IO) {
+            ConfigUtils.set("touch_profile", normalized)
+            Shell.cmd("/data/adb/modules/XCaxs/system/bin/sys.xcaxs-profilesettings settouch $normalized").exec()
         }
     }
 

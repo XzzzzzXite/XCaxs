@@ -36,7 +36,7 @@
     <string name="cd_return">Volver</string>
     <string name="cd_scan_icon">Escanear icono</string>
     <string name="cd_search">Buscar</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Fondo de pantalla</string>
     <string name="charging_threshold">Umbral de carga</string>
     <string name="charging_threshold_desc">Inicia la carga automáticamente cuando la batería esté por debajo del umbral</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Información de la aplicación</string>
     <string name="str_app_specific_settings_will_ove">La configuración específica de la aplicación anulará la configuración global; mantener el valor predeterminado hereda la configuración global.</string>
     <string name="str_apply_add_on_configurations_ta">Aplica configuraciones de optimización adicionales adaptadas al dispositivo; si el juego experimenta una disminución del rendimiento, intenta desactivar las optimizaciones correspondientes.</string>
-    <string name="str_archhaven_devs">Equipo de desarrollo ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Modo automático</string>
     <string name="str_available_nodes">Nodos objetivo disponibles (%1$d)</string>

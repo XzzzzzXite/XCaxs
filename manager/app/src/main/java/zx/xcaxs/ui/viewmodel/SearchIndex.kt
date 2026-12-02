@@ -281,6 +281,30 @@ object SearchIndex {
             target = SearchTarget.Pager("tweaks")
         ),
         SearchEntry(
+            id = "tweaks.smart_thermal_guard",
+            titleRes = R.string.smart_thermal_guard,
+            summaryRes = R.string.smart_thermal_guard_desc,
+            icon = Icons.Rounded.Thermostat,
+            group = SearchGroup.Tweaks,
+            target = SearchTarget.Pager("tweaks")
+        ),
+        SearchEntry(
+            id = "tweaks.smart_thermal_threshold",
+            titleRes = R.string.smart_thermal_threshold,
+            icon = Icons.Rounded.ThermostatAuto,
+            group = SearchGroup.Tweaks,
+            target = SearchTarget.Pager("tweaks")
+        ),
+        SearchEntry(
+            id = "tweaks.touch_profile",
+            titleRes = R.string.touch_profile_title,
+            summaryRes = R.string.touch_profile_desc,
+            icon = Icons.Rounded.TouchApp,
+            group = SearchGroup.Tweaks,
+            target = SearchTarget.Pager("tweaks"),
+            keywordsRes = listOf(R.string.touch_profile_responsive, R.string.touch_profile_esports)
+        ),
+        SearchEntry(
             id = "tweaks.section_addons",
             titleRes = R.string.section_addons,
             icon = Icons.Rounded.AddToPhotos,

@@ -36,7 +36,7 @@
     <string name="cd_return">Кайтуу</string>
     <string name="cd_scan_icon">Сөлөкөттү сканерлөө</string>
     <string name="cd_search">Издөө</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Түзмөктүн обойу</string>
     <string name="charging_threshold">Кубаттоо чеги</string>
     <string name="charging_threshold_desc">Батарея заряды төмөнкү чектен төмөн болгондо автоматтык түрдө кубаттоо башталат</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Колдонмо маалыматы</string>
     <string name="str_app_specific_settings_will_ove">Колдонмого тиешелүү жөндөөлөр жалпы жөндөөлөрдү алмаштырат, демейки калтыруу глобалдык конфигурацияны мурастайт</string>
     <string name="str_apply_add_on_configurations_ta">Түзмөккө ылайыкталган кошумча оптималдаштыруу конфигурацияларын колдонуу; эгерде оюндун иштөөсү төмөндөсө, тиешелүү оптималдаштыруу опциясын өчүрүүгө аракет кылыңыз</string>
-    <string name="str_archhaven_devs">ArchHaven иштеп чыгуучулар тобу</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Автор</string>
     <string name="str_auto_mode">Автоматтык режим</string>
     <string name="str_available_nodes">Жеткиликтүү максаттуу түйүндөр (%1$d)</string>

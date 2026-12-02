@@ -36,7 +36,7 @@
     <string name="cd_return">Späť</string>
     <string name="cd_scan_icon">Skenovať ikonu</string>
     <string name="cd_search">Hľadať</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Tapeta zariadenia</string>
     <string name="charging_threshold">Prah nabíjania</string>
     <string name="charging_threshold_desc">Keď je batéria pod prahom, automaticky začne nabíjanie</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Informácie o aplikácii</string>
     <string name="str_app_specific_settings_will_ove">Špecifické nastavenia aplikácie prepíšu globálne nastavenia. Ponechajte predvolené, aby sa dedili globálne nastavenia.</string>
     <string name="str_apply_add_on_configurations_ta">Použiť dodatočné optimalizácie prispôsobené zariadeniu. Ak hra vykazuje pokles výkonu, skúste vypnúť príslušné optimalizácie.</string>
-    <string name="str_archhaven_devs">Vývojársky tím ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Automatický režim</string>
     <string name="str_available_nodes">Dostupné cieľové uzly (%1$d)</string>

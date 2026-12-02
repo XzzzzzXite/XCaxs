@@ -132,7 +132,7 @@ private fun AboutCardContent() {
                     htmlString = stringResource(
                         id = R.string.about_source_code,
                         "<b><a href=\"https://github.com/XzzzzzXite/XCaxs\">GitHub</a></b>",
-                        "<b><a href=\"https://t.me/ZeshArch\">Telegram</a></b>"
+                        "<b><a href=\"https://discord.gg/FcMgCrCPKC\">Discord</a></b>"
                     ),
                     linkStyles = TextLinkStyles(
                         style = SpanStyle(

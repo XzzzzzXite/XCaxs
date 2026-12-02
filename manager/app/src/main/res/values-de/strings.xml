@@ -36,7 +36,7 @@
     <string name="cd_return">Zurück</string>
     <string name="cd_scan_icon">Symbol scannen</string>
     <string name="cd_search">Suchen</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Geräte-Hintergrundbild</string>
     <string name="charging_threshold">Ladeschwelle</string>
     <string name="charging_threshold_desc">Akku beginnt automatisch zu laden, wenn die Kapazität unter den Schwellenwert fällt</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">App-Informationen</string>
     <string name="str_app_specific_settings_will_ove">App-spezifische Einstellungen überschreiben globale Einstellungen; Standard beibehält die globale Konfiguration</string>
     <string name="str_apply_add_on_configurations_ta">Zusätzliche Optimierungskonfigurationen anwenden, die an das Gerät angepasst sind; bei Leistungsproblemen im Spiel können entsprechende Optimierungen deaktiviert werden</string>
-    <string name="str_archhaven_devs">ArchHaven-Entwicklungsteam</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Automatikmodus</string>
     <string name="str_available_nodes">Verfügbare Zielknoten (%1$d)</string>

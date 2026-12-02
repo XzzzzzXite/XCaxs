@@ -200,6 +200,9 @@ class ZXSidePanelStateHolder {
     var isWifiNetwork by mutableStateOf(true)
     var isCellularNetwork by mutableStateOf(false)
     var isBypassChargingActive by mutableStateOf(false)
+    var thermalGuardActive by mutableStateOf(false)
+    var touchProfileMode by mutableStateOf("default")
+    var afkBlackLockActive by mutableStateOf(false)
     var isRootAvailable by mutableStateOf(false)
 
     // FPS recorder status, mirrored from the daemon's API/record_state file:
@@ -299,9 +302,11 @@ class ZXSidePanelStateHolder {
 
     val quickTools = mutableStateListOf(
         SidePanelQuickTool(id = "screenshot", name = "Screenshot", icon = "screenshot_region", active = false),
-        SidePanelQuickTool(id = "record", name = "Screen record", icon = "videocam", active = false),
-        SidePanelQuickTool(id = "bypass_charging", name = "Standby Charge", icon = "bolt", active = false),
-        SidePanelQuickTool(id = "cleanup", name = "Memory cleanup", icon = "cleaning_services", active = false)
+        SidePanelQuickTool(id = "record", name = "FPS Rec", icon = "videocam", active = false),
+        SidePanelQuickTool(id = "bypass_charging", name = "Standby", icon = "bolt", active = false),
+        SidePanelQuickTool(id = "cleanup", name = "Cleanup", icon = "cleaning_services", active = false),
+        SidePanelQuickTool(id = "afk_lock", name = "AFK Lock", icon = "screen_lock", active = false),
+        SidePanelQuickTool(id = "eco_dl", name = "Eco DL", icon = "download", active = false)
     )
 
     val antiInterference = mutableStateListOf(
@@ -325,6 +330,11 @@ class ZXSidePanelStateHolder {
     var onBrightnessCommittedRequest: ((Int) -> Unit)? = null
     var onVolumeChangedRequest: ((Int, Boolean) -> Unit)? = null
     var onVolumeCommittedRequest: ((Int, Boolean) -> Unit)? = null
+    var onQuickToolActionRequest: ((String, Boolean) -> Unit)? = null
+    var onAntiInterferenceChangedRequest: ((String, Boolean) -> Unit)? = null
+    var onTouchProfileChangedRequest: ((String) -> Unit)? = null
+    var onOpenAfkLockRequest: (() -> Unit)? = null
+    var onDismissAfkLockRequest: (() -> Unit)? = null
 
     val activeWidgets = mutableStateListOf<String>().apply {
         addAll(DEFAULT_ACTIVE_WIDGETS)
@@ -378,7 +388,7 @@ class ZXSidePanelStateHolder {
         "quickTools" to SidePanelWidgetMeta(
             id = "quickTools",
             title = "Quick access tools",
-            subtitle = "Screenshot, record, bypass, cleanup",
+            subtitle = "Screenshot, AFK Lock, Eco DL, Standby, Cleanup",
             icon = "grid_view",
             category = "quickTools"
         ),
@@ -1032,24 +1042,74 @@ class ZXSidePanelStateHolder {
         val idx = quickTools.indexOfFirst { it.id == toolId }
         if (idx == -1) return
         val tool = quickTools[idx]
-        if (toolId == "cleanup") {
-            cpuLoad = (cpuLoad - 15).coerceAtLeast(18)
-            gpuLoad = (gpuLoad - 12).coerceAtLeast(15)
-            showToast("Memory cleaned — freed 1.4 GB RAM", "cleaning_services")
-            return
+        when (toolId) {
+            "screenshot" -> {
+                onQuickToolActionRequest?.invoke("screenshot", true)
+                return
+            }
+            "record" -> {
+                onToggleRecord?.invoke()
+                return
+            }
+            "cleanup" -> {
+                cpuLoad = (cpuLoad - 15).coerceAtLeast(18)
+                gpuLoad = (gpuLoad - 12).coerceAtLeast(15)
+                onQuickToolActionRequest?.invoke("cleanup", true)
+                return
+            }
+            "afk_lock" -> {
+                openAfkLock()
+                return
+            }
         }
         val updated = tool.copy(active = !tool.active)
         quickTools[idx] = updated
         saveCurrentAppPreferences()
-        showToast("${updated.name} ${if (updated.active) "started" else "stopped"}", updated.icon)
+        onQuickToolActionRequest?.invoke(toolId, updated.active)
+        if (toolId == "eco_dl") {
+            showToast(
+                if (updated.active) "Download Mode (ECO) enabled" else "Restored profile mode",
+                updated.icon
+            )
+        } else if (toolId != "bypass_charging") {
+            showToast("${updated.name} ${if (updated.active) "ON" else "OFF"}", updated.icon)
+        }
+    }
+
+    fun openAfkLock() {
+        afkBlackLockActive = true
+        onOpenAfkLockRequest?.invoke()
+    }
+
+    fun dismissAfkLock() {
+        afkBlackLockActive = false
+        onDismissAfkLockRequest?.invoke()
+    }
+
+    fun selectTouchProfile(mode: String) {
+        val norm = when (mode.trim().lowercase()) {
+            "off", "responsive", "esports" -> mode.trim().lowercase()
+            else -> "default"
+        }
+        touchProfileMode = norm
+        onTouchProfileChangedRequest?.invoke(norm)
+        val label = when (norm) {
+            "off" -> "Stock"
+            "responsive" -> "Responsive"
+            "esports" -> "Esports"
+            else -> "Default"
+        }
+        showToast("SensiCaxs Touch: $label", "touch_app")
     }
 
     fun toggleAntiInterference(id: String) {
         val idx = antiInterference.indexOfFirst { it.id == id }
         if (idx == -1) return
         val item = antiInterference[idx]
-        antiInterference[idx] = item.copy(active = !item.active)
+        val nextActive = !item.active
+        antiInterference[idx] = item.copy(active = nextActive)
         saveCurrentAppPreferences()
+        onAntiInterferenceChangedRequest?.invoke(id, nextActive)
     }
 
     fun toggleCrosshairQuick() {

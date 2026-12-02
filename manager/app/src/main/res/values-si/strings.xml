@@ -36,7 +36,7 @@
     <string name="cd_return">ආපසු</string>
     <string name="cd_scan_icon">අයිකනය ස්කෑන් කරන්න</string>
     <string name="cd_search">සෙවීම</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">උපාංග බිතුපත</string>
     <string name="charging_threshold">ආරෝපණ සීමාව</string>
     <string name="charging_threshold_desc">බැටරි ආරෝපණය සීමාවට වඩා අඩු වූ විට ස්වයංක්‍රීයව ආරෝපණය ආරම්භ කරන්න</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">යෙදුම් තොරතුරු</string>
     <string name="str_app_specific_settings_will_ove">යෙදුම්-විශේෂිත සැකසුම් ගෝලීය සැකසුම් අභිබවා යයි, පෙරනිමිය තබා ගැනීමෙන් ගෝලීය වින්‍යාසය උරුම වේ</string>
     <string name="str_apply_add_on_configurations_ta">උපාංගයට ගැලපෙන අතිරේක ප්‍රශස්තිකරණ වින්‍යාස යොදන්න; ක්‍රීඩාවේ කාර්ය සාධනය අඩු වුවහොත්, අදාළ ප්‍රශස්තිකරණ අයිතම අක්‍රිය කිරීමට උත්සාහ කරන්න</string>
-    <string name="str_archhaven_devs">ArchHaven සංවර්ධක කණ්ඩායම</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">කතෘ</string>
     <string name="str_auto_mode">ස්වයංක්‍රීය ප්‍රකාරය</string>
     <string name="str_available_nodes">පවතින ඉලක්ක නෝඩ (%1$d)</string>

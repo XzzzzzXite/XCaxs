@@ -55,6 +55,7 @@ fn main() {
             "setrefreshrates" => if args.len() > 2 { utility::setrefreshrates(&args[2]) },
             "restartservice" => utility::restartservice(),
             "setrender" => if args.len() > 2 { utility::setrender(&args[2]) },
+            "settouch" => if args.len() > 2 { utility::settouch(&args[2]) },
             _ => {
                 if Path::new(&args[1]).exists() || args[1].contains('.') {
                     let _ = Command::new(&args[1])

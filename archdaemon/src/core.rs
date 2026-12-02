@@ -45,6 +45,9 @@ pub const GAMELIST: &str = "/data/adb/.config/XCaxs/gamelist/xcaxsApplist.json";
 pub const GAMELIST_APP: &str = "/data/data/zx.xcaxs/API/xcaxsApplist.json";
 pub const DAEMON_MODES: &str = "/data/adb/.config/XCaxs/API/current_modes";
 pub const DAEMON_MODES_APP: &str = "/data/data/zx.xcaxs/API/current_modes";
+pub const THERMAL_CAP_FILE: &str = "/data/adb/.config/XCaxs/API/thermal_cap";
+pub const THERMAL_GUARD_FILE: &str = "/data/adb/.config/XCaxs/API/thermal_guard";
+pub const THERMAL_GUARD_APP: &str = "/data/data/zx.xcaxs/API/thermal_guard";
 pub const MODULE_PROP: &str = "/data/adb/modules/XCaxs/module.prop";
 pub const MODULE_UPDATE: &str = "/data/adb/modules/XCaxs/update";
 pub const MODULE_REMOVE: &str = "/data/adb/modules/XCaxs/remove";
@@ -156,6 +159,8 @@ pub struct GameConfig {
     pub resolution_downscale: [u8; 8],
     pub resolution_fps: [u8; 8],
     pub bypass_charging: [u8; 16],
+    pub app_profile: [u8; 16],
+    pub touch_profile: [u8; 16],
 }
 
 impl Default for GameConfig {
@@ -171,6 +176,8 @@ impl Default for GameConfig {
             resolution_downscale: [0; 8],
             resolution_fps: [0; 8],
             bypass_charging: [0; 16],
+            app_profile: [0; 16],
+            touch_profile: [0; 16],
         }
     }
 }
@@ -320,6 +327,17 @@ pub struct GameState {
     pub game_pid_count: i32,
     pub prelaunch_until_ms: u64,
     pub prelaunched_pkg: Option<String>,
+    pub active_profile_applied: bool,
+}
+
+/// Smart Thermal Guard runtime state
+#[derive(Debug, Clone, Default)]
+pub struct ThermalGuardState {
+    pub active: bool,
+    pub last_temp_c: i32,
+    pub last_check_ms: u64,
+    pub cached_sensor_path: Option<String>,
+    pub sensor_scanned: bool,
 }
 
 /// Power-related state (grace period, foreground away)
@@ -360,6 +378,8 @@ pub struct RenderState {
     pub last_resolution_log_pkg: Option<String>,
     /// Pre-apply game mode/config snapshot for safe restoration.
     pub resolution_snapshot: Option<GameSnapshot>,
+    /// True when per-app/session touch profile override is currently active.
+    pub touch_override_applied: bool,
 }
 
 // ---------------------------------------------------------------------------
@@ -389,6 +409,7 @@ pub struct DaemonContext {
     pub game: GameState,
     pub power: PowerState,
     pub render: RenderState,
+    pub thermal_guard: ThermalGuardState,
 }
 
 impl DaemonContext {
@@ -411,6 +432,7 @@ impl DaemonContext {
             game: GameState::default(),
             power: PowerState::default(),
             render: RenderState::default(),
+            thermal_guard: ThermalGuardState::default(),
         };
         // last_freqoffset = "Initial"
         let init = b"Initial";
@@ -476,6 +498,12 @@ impl DaemonContext {
     }
     pub fn opts_bypass_charging(&self) -> &str {
         self.opts.field_as_str(&self.opts.bypass_charging)
+    }
+    pub fn opts_app_profile(&self) -> &str {
+        self.opts.field_as_str(&self.opts.app_profile)
+    }
+    pub fn opts_touch_profile(&self) -> &str {
+        self.opts.field_as_str(&self.opts.touch_profile)
     }
 
     pub fn set_opts_field(&mut self, field: &mut [u8], value: &str) {

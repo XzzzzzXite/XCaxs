@@ -36,7 +36,7 @@
     <string name="cd_return">Буцах</string>
     <string name="cd_scan_icon">Дүрс скандах</string>
     <string name="cd_search">Хайх</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Төхөөрөмжийн ханын зураг</string>
     <string name="charging_threshold">Цэнэглэх босго</string>
     <string name="charging_threshold_desc">Батерейны цэнэг босгоос доош буухад автоматаар цэнэглэж эхлэх</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Програмын мэдээлэл</string>
     <string name="str_app_specific_settings_will_ove">Програмын тусгай тохиргоо нь ерөнхий тохиргоог дарах болно. Анхдагчаар үлдээвэл ерөнхий тохиргоог өвлөнө</string>
     <string name="str_apply_add_on_configurations_ta">Төхөөрөмжид тохирсон нэмэлт оновчтой тохиргоог хэрэглэх. Хэрэв тоглоомын гүйцэтгэл муудвал холбогдох оновчлолыг унтрааж үзнэ үү</string>
-    <string name="str_archhaven_devs">ArchHaven хөгжүүлэгч баг</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Зохиогч</string>
     <string name="str_auto_mode">Автомат горим</string>
     <string name="str_available_nodes">Боломжтой зорилтот цэгүүд (%1$d)</string>

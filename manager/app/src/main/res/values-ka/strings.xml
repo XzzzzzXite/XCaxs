@@ -36,7 +36,7 @@
     <string name="cd_return">უკან</string>
     <string name="cd_scan_icon">ხატულის სკანირება</string>
     <string name="cd_search">ძიება</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">მოწყობილობის ფონი</string>
     <string name="charging_threshold">დატენვის ზღვარი</string>
     <string name="charging_threshold_desc">ბატარეის დონის ზღვარზე დაბლა ჩამოსვლისას ავტომატურად იწყება დატენვა</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">აპლიკაციის ინფორმაცია</string>
     <string name="str_app_specific_settings_will_ove">აპლიკაციის სპეციფიკური პარამეტრები გადაფარავს გლობალურ პარამეტრებს; ნაგულისხმევის შენარჩუნებით მემკვიდრეობით გადაეცემა გლობალური კონფიგურაცია</string>
     <string name="str_apply_add_on_configurations_ta">დამატებითი ოპტიმიზაციის კონფიგურაციის გამოყენება მოწყობილობის ადაპტაციისთვის; თუ თამაშში შესრულების დაქვეითება შეინიშნება, სცადეთ შესაბამისი ოპტიმიზაციის გამორთვა</string>
-    <string name="str_archhaven_devs">ArchHaven დეველოპერების გუნდი</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">ავტორი</string>
     <string name="str_auto_mode">ავტომატური რეჟიმი</string>
     <string name="str_available_nodes">ხელმისაწვდომი სამიზნე კვანძები (%1$d)</string>

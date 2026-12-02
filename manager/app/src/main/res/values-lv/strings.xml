@@ -36,7 +36,7 @@
     <string name="cd_return">Atgriezties</string>
     <string name="cd_scan_icon">Skenēt ikonu</string>
     <string name="cd_search">Meklēt</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Ierīces fona attēls</string>
     <string name="charging_threshold">Uzlādes slieksnis</string>
     <string name="charging_threshold_desc">Automātiski sāk uzlādi, kad akumulatora līmenis nokrītas zem sliekšņa</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Lietotnes informācija</string>
     <string name="str_app_specific_settings_will_ove">Lietotnei specifiskie iestatījumi pārraksta globālos iestatījumus; atstājot noklusējumu, tiek izmantota globālā konfigurācija</string>
     <string name="str_apply_add_on_configurations_ta">Lietot ierīcei pielāgotas papildu optimizācijas konfigurācijas. Ja spēles veiktspēja pasliktinās, mēģiniet atspējot atbilstošo optimizāciju.</string>
-    <string name="str_archhaven_devs">ArchHaven izstrādātāju komanda</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Autors</string>
     <string name="str_auto_mode">Automātiskais režīms</string>
     <string name="str_available_nodes">Pieejamie mērķa mezgli (%1$d)</string>

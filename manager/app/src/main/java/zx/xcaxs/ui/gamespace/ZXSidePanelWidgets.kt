@@ -1752,52 +1752,29 @@ private fun QuickToolsWidget(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    state.quickTools.take(2).forEach { tool ->
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (tool.active) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(38.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { state.triggerQuickTool(tool.id) }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = ZXSidePanelIcons.get(tool.icon),
-                                    contentDescription = tool.name,
-                                    tint = if (tool.active) scheme.onPrimaryContainer else scheme.onSurface,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    state.quickTools.drop(2).take(2).forEach { tool ->
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (tool.active) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(38.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { state.triggerQuickTool(tool.id) }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = ZXSidePanelIcons.get(tool.icon),
-                                    contentDescription = tool.name,
-                                    tint = if (tool.active) scheme.onPrimaryContainer else scheme.onSurface,
-                                    modifier = Modifier.size(16.dp)
-                                )
+                state.quickTools.chunked(2).forEach { pairRow ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        pairRow.forEach { tool ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (tool.active) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(34.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { state.triggerQuickTool(tool.id) }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = ZXSidePanelIcons.get(tool.icon),
+                                        contentDescription = tool.name,
+                                        tint = if (tool.active) scheme.onPrimaryContainer else scheme.onSurface,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -1809,7 +1786,7 @@ private fun QuickToolsWidget(
 
     M3WidgetCard(
         contentPadding = PaddingValues(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = "Quick access tools",
@@ -1818,72 +1795,79 @@ private fun QuickToolsWidget(
             modifier = Modifier.padding(horizontal = 4.dp)
         )
 
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            state.quickTools.forEach { tool ->
-                val interactionSource = remember { MutableInteractionSource() }
-                val isPressed by interactionSource.collectIsPressedAsState()
-                val scale by animateFloatAsState(
-                    targetValue = when {
-                        isPressed -> 0.96f
-                        tool.active -> 1.03f
-                        else -> 1f
-                    },
-                    animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
-                    label = "QuickToolScale"
-                )
-                val containerColor by animateColorAsState(
-                    targetValue = if (tool.active) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                    animationSpec = tween(durationMillis = 250),
-                    label = "QuickToolContainer"
-                )
-                val contentColor by animateColorAsState(
-                    targetValue = if (tool.active) scheme.onPrimaryContainer else scheme.onSurface,
-                    animationSpec = tween(durationMillis = 250),
-                    label = "QuickToolContent"
-                )
-                val shape = RoundedCornerShape(20.dp)
-
-                Surface(
-                    shape = shape,
-                    color = containerColor,
-                    contentColor = contentColor,
-                    modifier = Modifier
-                        .weight(1f)
-                        .graphicsLayer {
-                            scaleX = scale
-                            scaleY = scale
-                        }
-                        .clip(shape)
-                        .clickable(
-                            interactionSource = interactionSource,
-                            indication = androidx.compose.material3.ripple(),
-                            onClick = { state.triggerQuickTool(tool.id) }
-                        )
+            state.quickTools.chunked(3).forEach { rowTools ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = ZXSidePanelIcons.get(tool.icon),
-                            contentDescription = tool.name,
-                            tint = contentColor,
-                            modifier = Modifier.size(20.dp)
+                    rowTools.forEach { tool ->
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val isPressed by interactionSource.collectIsPressedAsState()
+                        val scale by animateFloatAsState(
+                            targetValue = when {
+                                isPressed -> 0.96f
+                                tool.active -> 1.03f
+                                else -> 1f
+                            },
+                            animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+                            label = "QuickToolScale"
                         )
-                        Text(
-                            text = tool.name.substringBefore(" "),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = contentColor,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                        val containerColor by animateColorAsState(
+                            targetValue = if (tool.active) scheme.primaryContainer else scheme.surfaceContainerHigh,
+                            animationSpec = tween(durationMillis = 250),
+                            label = "QuickToolContainer"
                         )
+                        val contentColor by animateColorAsState(
+                            targetValue = if (tool.active) scheme.onPrimaryContainer else scheme.onSurface,
+                            animationSpec = tween(durationMillis = 250),
+                            label = "QuickToolContent"
+                        )
+                        val shape = RoundedCornerShape(20.dp)
+
+                        Surface(
+                            shape = shape,
+                            color = containerColor,
+                            contentColor = contentColor,
+                            modifier = Modifier
+                                .weight(1f)
+                                .graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                }
+                                .clip(shape)
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    indication = androidx.compose.material3.ripple(),
+                                    onClick = { state.triggerQuickTool(tool.id) }
+                                )
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 6.dp, vertical = 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = ZXSidePanelIcons.get(tool.icon),
+                                    contentDescription = tool.name,
+                                    tint = contentColor,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = tool.name,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = contentColor,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -2694,17 +2678,24 @@ private fun ThermalBatteryWidget(
                         color = scheme.onSurface
                     )
                     Text(
-                        text = "${state.tempCelsius}°C • Battery ${state.batteryLevel}%",
+                        text = buildString {
+                            append("${state.tempCelsius}°C • Battery ${state.batteryLevel}%")
+                            if (state.thermalGuardActive) append(" • Guard Step-Down")
+                        },
                         style = MaterialTheme.typography.labelSmall,
-                        color = scheme.onSurfaceVariant
+                        color = if (state.thermalGuardActive) scheme.tertiary else scheme.onSurfaceVariant
                     )
                 }
             }
 
             Text(
-                text = if (isActive) "Active" else "${state.tempCelsius}°C",
+                text = when {
+                    state.thermalGuardActive -> "Guard"
+                    isActive -> "Active"
+                    else -> "${state.tempCelsius}°C"
+                },
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = if (isActive) scheme.primary else scheme.onSurface
+                color = if (state.thermalGuardActive || isActive) scheme.primary else scheme.onSurface
             )
         }
     }
@@ -3343,12 +3334,96 @@ fun DisplaySubscreen(
         )
     }
 
+    val touchModes = remember {
+        listOf(
+            "default" to "Default",
+            "off" to "Stock",
+            "responsive" to "Responsive",
+            "esports" to "Esports"
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // 0. SensiCaxs Touch Sensitivity Card
+        M3WidgetCard(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = ZXSidePanelIcons.get("touch_app"),
+                        contentDescription = null,
+                        tint = scheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "SensiCaxs Touch",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = scheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    text = touchModes.firstOrNull { it.first == state.touchProfileMode }?.second ?: "Default",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = scheme.primary
+                )
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                touchModes.chunked(2).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowItems.forEach { (id, label) ->
+                            val isActive = state.touchProfileMode == id
+                            M3ToggleTile(
+                                active = isActive,
+                                onClick = { state.selectTouchProfile(id) },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = if (isActive) scheme.onPrimaryContainer else scheme.onSurface
+                                    )
+                                    if (isActive) {
+                                        Icon(
+                                            imageVector = ZXSidePanelIcons.get("check"),
+                                            contentDescription = null,
+                                            tint = scheme.onPrimaryContainer,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // 1. Visual Presets Card
         M3WidgetCard(
             contentPadding = PaddingValues(16.dp),

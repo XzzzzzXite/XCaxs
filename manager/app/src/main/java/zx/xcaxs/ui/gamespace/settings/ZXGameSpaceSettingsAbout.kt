@@ -278,7 +278,7 @@ internal fun SettingsAboutPane(
                     }
                     val openSupportGroup = {
                         AudioUtil.playOk(context)
-                        uriHandler.openUri("https://github.com/XzzzzzXite/XCaxs/issues")
+                        uriHandler.openUri("https://discord.gg/FcMgCrCPKC")
                     }
                     val openUpdateChannel = {
                         AudioUtil.playOk(context)
@@ -351,7 +351,7 @@ internal fun SettingsAboutPane(
                                     horizontalArrangement = Arrangement.Center
                                 ) {
                                     Icon(
-                                        painter = painterResource(id = R.drawable.ic_telegram),
+                                        painter = painterResource(id = R.drawable.ic_discord),
                                         contentDescription = null,
                                         tint = scheme.primary,
                                         modifier = Modifier.size(18.dp)
@@ -389,7 +389,7 @@ internal fun SettingsAboutPane(
                                     horizontalArrangement = Arrangement.Center
                                 ) {
                                     Icon(
-                                        painter = painterResource(id = R.drawable.ic_telegram),
+                                        painter = painterResource(id = R.drawable.ic_github),
                                         contentDescription = null,
                                         tint = scheme.primary,
                                         modifier = Modifier.size(18.dp)
@@ -475,7 +475,7 @@ internal fun SettingsAboutPane(
                                         horizontalArrangement = Arrangement.Center
                                     ) {
                                         Icon(
-                                            painter = painterResource(id = R.drawable.ic_telegram),
+                                            painter = painterResource(id = R.drawable.ic_discord),
                                             contentDescription = null,
                                             tint = scheme.primary,
                                             modifier = Modifier.size(16.dp)
@@ -513,7 +513,7 @@ internal fun SettingsAboutPane(
                                         horizontalArrangement = Arrangement.Center
                                     ) {
                                         Icon(
-                                            painter = painterResource(id = R.drawable.ic_telegram),
+                                            painter = painterResource(id = R.drawable.ic_github),
                                             contentDescription = null,
                                             tint = scheme.primary,
                                             modifier = Modifier.size(16.dp)
@@ -1405,7 +1405,7 @@ private fun DeveloperCreditCard(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                painter = painterResource(id = R.drawable.ic_telegram),
+                                painter = painterResource(id = R.drawable.ic_discord),
                                 contentDescription = stringResource(R.string.cd_telegram),
                                 modifier = Modifier.size(18.dp),
                                 tint = scheme.primary

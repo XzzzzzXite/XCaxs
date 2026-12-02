@@ -65,13 +65,23 @@ pub fn first_or(values: &[&str], default: &str) -> String {
 }
 
 /// Frequency limit in percent. `Disabled` or empty means 100.
+/// Also honors ephemeral Smart Thermal Guard step-down cap at `API/thermal_cap`.
 pub fn get_limiter() -> u64 {
     let val = cfg().freq_offset.trim();
-    if val.eq_ignore_ascii_case("Disabled") || val.is_empty() {
+    let base: u64 = if val.eq_ignore_ascii_case("Disabled") || val.is_empty() {
         100
     } else {
         val.replace('%', "").parse().unwrap_or(100)
+    };
+    let thermal_cap_path = format!("{}/API/thermal_cap", CONFIG_PATH);
+    if let Ok(raw) = fs::read_to_string(&thermal_cap_path) {
+        if let Ok(cap) = raw.trim().parse::<u64>() {
+            if (30..=99).contains(&cap) {
+                return base.min(cap);
+            }
+        }
     }
+    base
 }
 
 pub fn get_debugmode() -> bool {

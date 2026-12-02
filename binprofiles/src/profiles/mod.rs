@@ -17,6 +17,7 @@ mod initialize;
 mod performance;
 
 pub use balanced::balanced_profile;
+pub use common::apply_touch_profile;
 pub use eco::eco_mode;
 pub use initialize::initialize;
 pub use performance::performance_profile;

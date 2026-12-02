@@ -114,6 +114,8 @@ class AppSettingsViewModel : ViewModel() {
             )
             "resolution_fps" -> currentAppConfig.copy(resolution_fps = value)
             "bypass_charging" -> currentAppConfig.copy(bypass_charging = value)
+            "app_profile" -> currentAppConfig.copy(app_profile = value)
+            "touch_profile" -> currentAppConfig.copy(touch_profile = value)
             else -> currentAppConfig
         }
         val newMap = fullConfig.toMutableMap()

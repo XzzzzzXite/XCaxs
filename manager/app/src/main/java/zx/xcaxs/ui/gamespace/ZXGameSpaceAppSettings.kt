@@ -86,6 +86,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SwapVerticalCircle
 import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.WebStories
@@ -845,6 +846,23 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                             } else {
                                 val displayConfig = config ?: AppConfig()
 
+                                val appProfileModes = listOf(
+                                    stringResource(R.string.app_profile_default),
+                                    stringResource(R.string.app_profile_performance),
+                                    stringResource(R.string.app_profile_balanced),
+                                    stringResource(R.string.app_profile_eco)
+                                )
+                                val appProfileValues = listOf("default", "performance", "balanced", "eco")
+                                val touchProfileModes = listOf(
+                                    stringResource(R.string.touch_profile_default),
+                                    stringResource(R.string.touch_profile_off),
+                                    stringResource(R.string.touch_profile_responsive),
+                                    stringResource(R.string.touch_profile_esports)
+                                )
+                                val touchProfileValues = listOf("default", "off", "responsive", "esports")
+
+                                val appProfileMenu = rememberZXDropDownState()
+                                val touchProfileMenu = rememberZXDropDownState()
                                 val liteModeMenu = rememberZXDropDownState()
                                 val bypassMenu = rememberZXDropDownState()
                                 val preloadMenu = rememberZXDropDownState()
@@ -900,22 +918,41 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                             modifier = Modifier
                                                 .focusRequester(rightPaneFirstRequester)
                                                 .onGloballyPositioned { isRightPaneFirstAttached = true },
-                                            content = listOf {
-                                                ExpressiveDropdownItem(
-                                                    icon = Icons.Rounded.Speed,
-                                                    title = stringResource(R.string.perf_lite_mode),
-                                                    summary = stringResource(R.string.perf_lite_mode_desc_short),
-                                                    items = booleanModes,
-                                                    selectedIndex = getBoolIndex(displayConfig.perf_lite_mode),
-                                                    onItemSelected = { index ->
-                                                        val value = listOf("default", "true", "false")[index]
-                                                        viewModel.updateSetting(pkg, "perf_lite_mode", value)
-                                                    },
-                                                    modifier = Modifier.zxDropDownAnchor(liteModeMenu),
-                                                    externalMenuState = liteModeMenu,
-                                                    focusKey = "appsettings:perf_lite_mode"
-                                                )
-                                            }
+                                            content = listOf(
+                                                {
+                                                    ExpressiveDropdownItem(
+                                                        icon = Icons.Rounded.Tune,
+                                                        title = stringResource(R.string.app_profile_override),
+                                                        summary = stringResource(R.string.app_profile_override_desc),
+                                                        items = appProfileModes,
+                                                        selectedIndex = appProfileValues.indexOfFirst {
+                                                            it.equals(displayConfig.app_profile, ignoreCase = true)
+                                                        }.coerceAtLeast(0),
+                                                        onItemSelected = { index ->
+                                                            viewModel.updateSetting(pkg, "app_profile", appProfileValues[index])
+                                                        },
+                                                        modifier = Modifier.zxDropDownAnchor(appProfileMenu),
+                                                        externalMenuState = appProfileMenu,
+                                                        focusKey = "appsettings:app_profile"
+                                                    )
+                                                },
+                                                {
+                                                    ExpressiveDropdownItem(
+                                                        icon = Icons.Rounded.Speed,
+                                                        title = stringResource(R.string.perf_lite_mode),
+                                                        summary = stringResource(R.string.perf_lite_mode_desc_short),
+                                                        items = booleanModes,
+                                                        selectedIndex = getBoolIndex(displayConfig.perf_lite_mode),
+                                                        onItemSelected = { index ->
+                                                            val value = listOf("default", "true", "false")[index]
+                                                            viewModel.updateSetting(pkg, "perf_lite_mode", value)
+                                                        },
+                                                        modifier = Modifier.zxDropDownAnchor(liteModeMenu),
+                                                        externalMenuState = liteModeMenu,
+                                                        focusKey = "appsettings:perf_lite_mode"
+                                                    )
+                                                }
+                                            )
                                         )
 
                                         Text(
@@ -995,6 +1032,23 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                                         modifier = Modifier.zxDropDownAnchor(dndMenu),
                                                         externalMenuState = dndMenu,
                                                         focusKey = "appsettings:dnd_on_gaming"
+                                                    )
+                                                }
+                                                add {
+                                                    ExpressiveDropdownItem(
+                                                        icon = Icons.Rounded.TouchApp,
+                                                        title = stringResource(R.string.touch_profile_app_title),
+                                                        summary = stringResource(R.string.touch_profile_app_desc),
+                                                        items = touchProfileModes,
+                                                        selectedIndex = touchProfileValues.indexOfFirst {
+                                                            it.equals(displayConfig.touch_profile, ignoreCase = true)
+                                                        }.coerceAtLeast(0),
+                                                        onItemSelected = { index ->
+                                                            viewModel.updateSetting(pkg, "touch_profile", touchProfileValues[index])
+                                                        },
+                                                        modifier = Modifier.zxDropDownAnchor(touchProfileMenu),
+                                                        externalMenuState = touchProfileMenu,
+                                                        focusKey = "appsettings:touch_profile"
                                                     )
                                                 }
                                             }
@@ -1147,6 +1201,34 @@ internal fun ZXGameSpaceAppSettingsOverlay(
                                 )
 
                                 boolMenu(liteModeMenu, "perf_lite_mode", displayConfig.perf_lite_mode)
+                                ZXDropDownMenu(
+                                    state = appProfileMenu,
+                                    options = appProfileModes,
+                                    selectedOption = appProfileModes.getOrNull(
+                                        appProfileValues.indexOfFirst {
+                                            it.equals(displayConfig.app_profile, ignoreCase = true)
+                                        }.coerceAtLeast(0)
+                                    ),
+                                    onOptionSelected = { label ->
+                                        val index = appProfileModes.indexOf(label)
+                                        if (index >= 0) viewModel.updateSetting(pkg, "app_profile", appProfileValues[index])
+                                    },
+                                    minWidth = 260.dp
+                                )
+                                ZXDropDownMenu(
+                                    state = touchProfileMenu,
+                                    options = touchProfileModes,
+                                    selectedOption = touchProfileModes.getOrNull(
+                                        touchProfileValues.indexOfFirst {
+                                            it.equals(displayConfig.touch_profile, ignoreCase = true)
+                                        }.coerceAtLeast(0)
+                                    ),
+                                    onOptionSelected = { label ->
+                                        val index = touchProfileModes.indexOf(label)
+                                        if (index >= 0) viewModel.updateSetting(pkg, "touch_profile", touchProfileValues[index])
+                                    },
+                                    minWidth = 260.dp
+                                )
                                 if (bypassSupported) {
                                     boolMenu(bypassMenu, "bypass_charging", displayConfig.bypass_charging)
                                 }

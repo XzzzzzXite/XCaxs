@@ -89,7 +89,12 @@ data class XCaxsConfig(
 
     // Standby Charge
     @SerialName("standby_chg") val standbyChg: Boolean = false,
-    @SerialName("standby_path") val standbyPath: String = "NEED_SETUP"
+    @SerialName("standby_path") val standbyPath: String = "NEED_SETUP",
+
+    // SensiCaxs Touch Tuning & Smart Thermal Guard
+    @SerialName("touch_profile") val touchProfile: String = "default",
+    @SerialName("smart_thermal_guard") val smartThermalGuard: Boolean = false,
+    @SerialName("smart_thermal_threshold_c") val smartThermalThresholdC: Int = 45
 )
 
 object ConfigUtils {
@@ -273,6 +278,9 @@ object ConfigUtils {
             "fpsged", "persist.sys.azenithconf.fpsged" -> "fpsged"
             "standby_chg", "bypass_chg", "persist.sys.azenithconf.bypasschg" -> "standby_chg"
             "standby_path", "bypass_path", "persist.sys.azenithconf.bypasspath" -> "standby_path"
+            "touch_profile" -> "touch_profile"
+            "smart_thermal_guard" -> "smart_thermal_guard"
+            "smart_thermal_threshold_c" -> "smart_thermal_threshold_c"
             else -> null
         }
     }
@@ -322,8 +330,17 @@ object ConfigUtils {
             "fpsged" -> cfg.fpsged.toString()
             "standby_chg" -> cfg.standbyChg.toString()
             "standby_path" -> cfg.standbyPath
+            "touch_profile" -> cfg.touchProfile
+            "smart_thermal_guard" -> cfg.smartThermalGuard.toString()
+            "smart_thermal_threshold_c" -> cfg.smartThermalThresholdC.toString()
             else -> ""
         }
+    }
+
+    private fun normalizeTouchProfile(raw: String): String = when (raw.trim().lowercase()) {
+        "responsive", "gaming", "fast" -> "responsive"
+        "esports", "aggressive" -> "esports"
+        else -> "default"
     }
 
     private fun applyKeyToConfig(cfg: XCaxsConfig, key: String, valStr: String): XCaxsConfig {
@@ -372,6 +389,11 @@ object ConfigUtils {
             "fpsged" -> cfg.copy(fpsged = parseFlexibleBool(valStr))
             "standby_chg" -> cfg.copy(standbyChg = parseFlexibleBool(valStr))
             "standby_path" -> cfg.copy(standbyPath = valStr)
+            "touch_profile" -> cfg.copy(touchProfile = normalizeTouchProfile(valStr))
+            "smart_thermal_guard" -> cfg.copy(smartThermalGuard = parseFlexibleBool(valStr))
+            "smart_thermal_threshold_c" -> cfg.copy(
+                smartThermalThresholdC = (valStr.trim().toIntOrNull() ?: cfg.smartThermalThresholdC).coerceIn(38, 55)
+            )
             else -> cfg
         }
     }

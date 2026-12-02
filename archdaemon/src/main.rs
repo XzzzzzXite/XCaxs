@@ -39,6 +39,7 @@ mod recorder;
 mod shell;
 mod startup;
 mod sysprop;
+mod thermal_guard;
 mod util;
 mod version;
 

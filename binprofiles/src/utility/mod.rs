@@ -257,6 +257,11 @@ pub fn setrender(renderer: &str) {
     log_info("renderer", &format!("renderer applied renderer={}", renderer));
 }
 
+pub fn settouch(mode: &str) {
+    crate::profiles::apply_touch_profile(mode);
+    log_info("touch", &format!("touch profile applied mode={}", mode));
+}
+
 pub fn check_mali_path() {
     let mut found = false;
     if let Ok(paths) = glob("/sys/class/devfreq/*.mali") {

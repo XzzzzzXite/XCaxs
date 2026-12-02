@@ -36,7 +36,7 @@
     <string name="cd_return">Επιστροφή</string>
     <string name="cd_scan_icon">Σάρωση εικονιδίου</string>
     <string name="cd_search">Αναζήτηση</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Ταπετσαρία συσκευής</string>
     <string name="charging_threshold">Όριο φόρτισης</string>
     <string name="charging_threshold_desc">Αυτόματη έναρξη φόρτισης όταν η στάθμη μπαταρίας πέσει κάτω από το όριο</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">Πληροφορίες εφαρμογής</string>
     <string name="str_app_specific_settings_will_ove">Οι ρυθμίσεις ανά εφαρμογή παρακάμπτουν τις καθολικές. Κρατώντας την προεπιλογή κληρονομείτε τις καθολικές ρυθμίσεις.</string>
     <string name="str_apply_add_on_configurations_ta">Εφαρμογή πρόσθετων βελτιστοποιήσεων για τη συσκευή. Αν η απόδοση του παιχνιδιού μειωθεί, δοκιμάστε να απενεργοποιήσετε την αντίστοιχη βελτιστοποίηση.</string>
-    <string name="str_archhaven_devs">Ομάδα ανάπτυξης ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Συγγραφέας</string>
     <string name="str_auto_mode">Αυτόματη λειτουργία</string>
     <string name="str_available_nodes">Διαθέσιμοι κόμβοι στόχοι (%1$d)</string>

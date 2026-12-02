@@ -36,7 +36,7 @@
     <string name="cd_return">Վերադառնալ</string>
     <string name="cd_scan_icon">Սկանավորել պատկերակը</string>
     <string name="cd_search">Որոնել</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Սարքի պաստառ</string>
     <string name="charging_threshold">Լիցքավորման շեմ</string>
     <string name="charging_threshold_desc">Մարտկոցի լիցքը շեմից ցածր լինելու դեպքում ավտոմատ լիցքավորում</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Հավելվածի տեղեկություն</string>
     <string name="str_app_specific_settings_will_ove">Հավելվածի հատուկ կարգավորումները կփոխարինեն գլոբալ կարգավորումները, լռելյայն պահելու դեպքում կժառանգվի գլոբալ կոնֆիգուրացիան</string>
     <string name="str_apply_add_on_configurations_ta">Կիրառել սարքին հարմարեցված լրացուցիչ օպտիմիզացիաներ; Եթե խաղի կատարումը վատանում է, փորձեք անջատել համապատասխան օպտիմիզացիան</string>
-    <string name="str_archhaven_devs">ArchHaven մշակողների թիմ</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Հեղինակ</string>
     <string name="str_auto_mode">Ավտոմատ ռեժիմ</string>
     <string name="str_available_nodes">Հասանելի թիրախային հանգույցներ (%1$d)</string>

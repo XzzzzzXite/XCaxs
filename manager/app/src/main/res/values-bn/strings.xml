@@ -36,7 +36,7 @@
     <string name="cd_return">ফিরুন</string>
     <string name="cd_scan_icon">আইকন স্ক্যান করুন</string>
     <string name="cd_search">অনুসন্ধান</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">ডিভাইস ওয়ালপেপার</string>
     <string name="charging_threshold">চার্জিং থ্রেশহোল্ড</string>
     <string name="charging_threshold_desc">ব্যাটারি চার্জ থ্রেশহোল্ডের নিচে নেমে গেলে স্বয়ংক্রিয়ভাবে চার্জ শুরু হবে</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">অ্যাপ তথ্য</string>
     <string name="str_app_specific_settings_will_ove">অ্যাপ-নির্দিষ্ট সেটিংস গ্লোবাল সেটিংস ওভাররাইট করবে, ডিফল্ট রাখলে গ্লোবাল কনফিগারেশন উত্তরাধিকার পাবে</string>
     <string name="str_apply_add_on_configurations_ta">ডিভাইসের জন্য উপযুক্ত অতিরিক্ত অপ্টিমাইজেশন কনফিগারেশন প্রয়োগ করুন; গেমের পারফরম্যান্স কমে গেলে সংশ্লিষ্ট অপ্টিমাইজেশন বন্ধ করার চেষ্টা করুন</string>
-    <string name="str_archhaven_devs">ArchHaven ডেভেলপমেন্ট টিম</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">লেখক</string>
     <string name="str_auto_mode">অটো মোড</string>
     <string name="str_available_nodes">উপলব্ধ টার্গেট নোড (%1$d)</string>

@@ -36,7 +36,7 @@
     <string name="cd_return">Întoarcere</string>
     <string name="cd_scan_icon">Scanează pictograma</string>
     <string name="cd_search">Căutare</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Tapet dispozitiv</string>
     <string name="charging_threshold">Prag de încărcare</string>
     <string name="charging_threshold_desc">Începe automat încărcarea când nivelul bateriei scade sub prag</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Informații aplicație</string>
     <string name="str_app_specific_settings_will_ove">Setările specifice aplicației vor suprascrie setările globale. Păstrarea valorilor implicite moștenește configurația globală.</string>
     <string name="str_apply_add_on_configurations_ta">Aplică configurațiile suplimentare adaptate pentru dispozitiv. Dacă jocul are performanțe scăzute, încercați să dezactivați opțiunile de optimizare corespunzătoare.</string>
-    <string name="str_archhaven_devs">Echipa de dezvoltare ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Mod automat</string>
     <string name="str_available_nodes">Noduri țintă disponibile (%1$d)</string>

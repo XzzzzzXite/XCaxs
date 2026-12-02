@@ -36,7 +36,7 @@
     <string name="cd_return">Tagasi</string>
     <string name="cd_scan_icon">Skaneeri ikoon</string>
     <string name="cd_search">Otsi</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Seadme taustapilt</string>
     <string name="charging_threshold">Laadimise lävi</string>
     <string name="charging_threshold_desc">Kui aku tase langeb alla läve, alustab automaatselt laadimist</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Rakenduse teave</string>
     <string name="str_app_specific_settings_will_ove">Rakendusepõhised seaded alistavad globaalsed seaded; vaikimisi jätmine pärib globaalse konfiguratsiooni</string>
     <string name="str_apply_add_on_configurations_ta">Rakenda seadmele kohandatud optimeerimiskonfiguratsioonid; kui mängu jõudlus langeb, proovi vastav optimeering keelata</string>
-    <string name="str_archhaven_devs">ArchHaveni arendustiim</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Automaatrežiim</string>
     <string name="str_available_nodes">Saadaval olevad sihtsõlmed (%1$d)</string>

@@ -26,6 +26,7 @@ use crate::log_info;
 use crate::monitor::{read_app_status, reload_gamelist_cache};
 use crate::profile::{apply_balanced_profile, update_game_info};
 use crate::recorder::{Recorder, RECORD_CMD_PATH};
+use crate::shell::systemv;
 use crate::sysprop::set;
 use crate::fileops;
 
@@ -403,6 +404,7 @@ fn process_event(
             && reload_gamelist_cache(ctx)
         {
             LAST_APPLIST_RELOAD_MS.store(now, Ordering::Relaxed);
+            ctx.game.active_profile_applied = false;
             ctx.need_profile_checkup = true;
         }
     }
@@ -475,6 +477,7 @@ fn process_event(
                         }
                         if ctx.is_initialize_complete && ctx.prev_ai_state_str() != ai_state {
                             log_info!("inotify", "dynamic profile toggled action=reapply_balanced");
+                            crate::thermal_guard::clear_thermal_guard(ctx);
                             ctx.profile.cur_mode = ProfileMode::PerfCommon;
                             apply_balanced_profile(ctx);
                             let bytes = ai_state.as_bytes();
@@ -482,6 +485,7 @@ fn process_event(
                             ctx.prev_ai_state[..n].copy_from_slice(&bytes[..n]);
                             ctx.prev_ai_state[n] = 0;
                             ctx.render.manual_sidepanel_shown = false;
+                            ctx.game.active_profile_applied = false;
                             if ai_state == "1" {
                                 ctx.game.gamestart = None;
                                 ctx.game.active_app_name = None;
@@ -572,12 +576,46 @@ fn handle_config_json_event(ctx: &mut DaemonContext) {
         crate::bypass::handle_dynamic_bypass(ctx);
     }
 
+    if old_cfg.touch_profile != new_cfg.touch_profile {
+        log_info!(
+            "inotify",
+            "config.json touch_profile updated value={}",
+            new_cfg.touch_profile
+        );
+        if !ctx.render.touch_override_applied {
+            let effective = if ctx.game.gamestart.is_some()
+                && ctx.profile.cur_mode == ProfileMode::PerformanceProfile
+                && new_cfg.touch_profile != "esports"
+            {
+                "responsive"
+            } else {
+                new_cfg.touch_profile.as_str()
+            };
+            systemv(&format!("sys.xcaxs-profilesettings settouch {effective}"));
+        }
+    }
+
+    if old_cfg.smart_thermal_guard != new_cfg.smart_thermal_guard {
+        log_info!(
+            "inotify",
+            "config.json smart_thermal_guard updated enabled={}",
+            new_cfg.smart_thermal_guard
+        );
+        if !new_cfg.smart_thermal_guard && ctx.thermal_guard.active {
+            crate::thermal_guard::clear_thermal_guard(ctx);
+            if ctx.profile.cur_mode == ProfileMode::PerformanceProfile {
+                systemv("sys.xcaxs-profilesettings applyfreqgame");
+            }
+        }
+    }
+
     if old_cfg.auto_mode != new_cfg.auto_mode {
         let ai_state = if new_cfg.auto_mode { "1" } else { "0" };
         let _ = crate::io::write2file(DAEMON_MODES, false, false, &format!("{ai_state}\n"));
         let _ = crate::io::write2file(super::core::DAEMON_MODES_APP, false, false, &format!("{ai_state}\n"));
         if ctx.is_initialize_complete && ctx.prev_ai_state_str() != ai_state {
             log_info!("inotify", "config.json auto_mode toggled action=reapply_balanced");
+            crate::thermal_guard::clear_thermal_guard(ctx);
             ctx.profile.cur_mode = ProfileMode::PerfCommon;
             apply_balanced_profile(ctx);
             let bytes = ai_state.as_bytes();
@@ -585,6 +623,7 @@ fn handle_config_json_event(ctx: &mut DaemonContext) {
             ctx.prev_ai_state[..n].copy_from_slice(&bytes[..n]);
             ctx.prev_ai_state[n] = 0;
             ctx.render.manual_sidepanel_shown = false;
+            ctx.game.active_profile_applied = false;
             if ai_state == "1" {
                 ctx.game.gamestart = None;
                 ctx.game.active_app_name = None;

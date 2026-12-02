@@ -128,6 +128,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -243,6 +244,8 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         private const val APP_RECORD_STATE_PATH = "/data/data/zx.xcaxs/API/record_state"
         private const val DAEMON_FPS_PATH = "/data/adb/.config/XCaxs/API/current_fps"
         private const val APP_FPS_PATH = "/data/data/zx.xcaxs/API/current_fps"
+        private const val DAEMON_THERMAL_GUARD_PATH = "/data/adb/.config/XCaxs/API/thermal_guard"
+        private const val APP_THERMAL_GUARD_PATH = "/data/data/zx.xcaxs/API/thermal_guard"
         private const val FRAMERATEDATA_DIR = "/data/adb/.config/XCaxs/frameratedata"
         private const val LITE_PROP = "sys.xcaxs.litemode"
         private const val PREF_QUICK_APPS = "gamespace_sidepanel_quick_apps"
@@ -358,7 +361,10 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
     private var rootOverlayView: View? = null
     private var crosshairView: ComposeView? = null
     private var hudView: View? = null
+    private var afkLockView: ComposeView? = null
     private var hudLayoutParams: WindowManager.LayoutParams? = null
+    private var ecoDownloadPreAuto: Boolean? = null
+    private var ecoDownloadPreProfile: String? = null
     private var isViewAttached = false
     private var monitorJob: Job? = null
     private var telemetryJob: Job? = null
@@ -515,6 +521,21 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         panelState.onSelectProfileRequest = { profileCode ->
             applyDaemonProfile(profileCode)
         }
+        panelState.onQuickToolActionRequest = { toolId, active ->
+            handleQuickToolAction(toolId, active)
+        }
+        panelState.onAntiInterferenceChangedRequest = { itemId, active ->
+            handleAntiInterferenceChange(itemId, active)
+        }
+        panelState.onTouchProfileChangedRequest = { mode ->
+            applyTouchProfileFromPanel(mode)
+        }
+        panelState.onOpenAfkLockRequest = {
+            attachAfkLockOverlay()
+        }
+        panelState.onDismissAfkLockRequest = {
+            detachAfkLockOverlay()
+        }
 
         syncInitialAudioAndBrightness()
         registerHardwareSyncObservers()
@@ -654,6 +675,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         windowTransitionJob?.cancel()
         floatingAppManager?.destroyAllSessions()
         floatingAppManager = null
+        detachAfkLockOverlay()
         detachOverlay()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
@@ -1368,6 +1390,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
     }
 
     private fun detachOverlay() {
+        detachAfkLockOverlay()
         if (!isViewAttached) return
         try {
             crosshairView?.let { windowManager?.removeView(it) }
@@ -1383,6 +1406,57 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
             isViewAttached = false
             isWindowFullScreen = false
         }
+    }
+
+    private fun attachAfkLockOverlay() {
+        collapsePanel()
+        detachAfkLockOverlay()
+        val wm = windowManager ?: return
+        val lockComposeView = ComposeView(this).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            setViewTreeLifecycleOwner(this@ZXSidePanelService)
+            setViewTreeViewModelStoreOwner(this@ZXSidePanelService)
+            setViewTreeSavedStateRegistryOwner(this@ZXSidePanelService)
+            setContent {
+                AZenithTheme {
+                    AfkBlackScreenOverlay(
+                        state = panelState,
+                        onUnlock = { panelState.dismissAfkLock() }
+                    )
+                }
+            }
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.CENTER
+            screenBrightness = 0.01f
+            applyFullCutoutMode()
+        }
+        runCatching {
+            wm.addView(lockComposeView, params)
+            afkLockView = lockComposeView
+            panelState.afkBlackLockActive = true
+        }.onFailure {
+            panelState.afkBlackLockActive = false
+            panelState.showToast("Failed to open AFK Lock", "screen_lock")
+        }
+    }
+
+    private fun detachAfkLockOverlay() {
+        val view = afkLockView ?: run {
+            panelState.afkBlackLockActive = false
+            return
+        }
+        runCatching { windowManager?.removeView(view) }
+        afkLockView = null
+        panelState.afkBlackLockActive = false
     }
 
     private fun hasFloatingWindows(): Boolean =
@@ -1401,6 +1475,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         isHandleVisible = false
         isPanelExpanded = false
         isWindowFullScreen = false
+        detachAfkLockOverlay()
         detachOverlay()
         floatingAppManager?.destroyAllSessions()
         runCatching {
@@ -2085,6 +2160,140 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         }
     }
 
+    private fun handleQuickToolAction(toolId: String, active: Boolean) {
+        when (toolId) {
+            "screenshot" -> {
+                collapsePanel()
+                serviceScope.launch(Dispatchers.IO) {
+                    delay(420L)
+                    if (!checkRootGranted()) {
+                        withContext(Dispatchers.Main) {
+                            panelState.showToast("Root required for screenshot", "screenshot_region")
+                        }
+                        return@launch
+                    }
+                    val ts = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+                    val outPath = "/sdcard/Pictures/Screenshots/XCaxs_$ts.png"
+                    val res = Shell.cmd(
+                        "mkdir -p /sdcard/Pictures/Screenshots && " +
+                            "screencap -p '$outPath' && " +
+                            "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://$outPath' >/dev/null 2>&1"
+                    ).exec()
+                    withContext(Dispatchers.Main) {
+                        if (res.isSuccess) {
+                            panelState.showToast("Screenshot saved", "screenshot_region")
+                        } else {
+                            panelState.showToast("Screenshot failed", "screenshot_region")
+                        }
+                    }
+                }
+            }
+            "bypass_charging" -> {
+                serviceScope.launch(Dispatchers.IO) {
+                    ConfigUtils.setBool("standby_chg", active)
+                    withContext(Dispatchers.Main) {
+                        panelState.isBypassChargingActive = active
+                        panelState.showToast(
+                            "Standby Charge ${if (active) "ON" else "OFF"}",
+                            "bolt"
+                        )
+                    }
+                }
+            }
+            "cleanup" -> {
+                serviceScope.launch(Dispatchers.IO) {
+                    if (checkRootGranted()) {
+                        Shell.cmd("am kill-all >/dev/null 2>&1; sync").exec()
+                    }
+                    withContext(Dispatchers.Main) {
+                        panelState.showToast("Background memory cleaned", "cleaning_services")
+                    }
+                }
+            }
+            "eco_dl" -> {
+                serviceScope.launch(Dispatchers.IO) {
+                    if (active) {
+                        ecoDownloadPreAuto = panelState.isAutoMode
+                        ecoDownloadPreProfile = panelState.currentProfileCode
+                        if (panelState.isAutoMode) {
+                            ConfigUtils.setBool("auto_mode", false)
+                            AutoModeBus.notify("0")
+                            runCatching { File(APP_MODES_PATH).writeText("0\n") }
+                            if (checkRootGranted()) {
+                                RootUtils.writeRootFile(DAEMON_MODES_PATH, "0\n")
+                            }
+                        }
+                        if (checkRootGranted()) {
+                            Shell.cmd("$DAEMON_BIN -p 3").submit()
+                        }
+                    } else {
+                        val prevAuto = ecoDownloadPreAuto
+                        val prevProf = ecoDownloadPreProfile
+                        ecoDownloadPreAuto = null
+                        ecoDownloadPreProfile = null
+                        if (prevAuto == true) {
+                            applyAutoModeToggle(true)
+                        } else if (!prevProf.isNullOrBlank() && prevProf != "0" && checkRootGranted()) {
+                            Shell.cmd("$DAEMON_BIN -p $prevProf").submit()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun handleAntiInterferenceChange(itemId: String, active: Boolean) {
+        serviceScope.launch(Dispatchers.IO) {
+            if (!checkRootGranted()) return@launch
+            when (itemId) {
+                "dnd" -> {
+                    Shell.cmd(
+                        "/data/adb/modules/XCaxs/system/bin/sys.xcaxs-profilesettings ${if (active) "enableDND" else "disableDND"}"
+                    ).submit()
+                }
+                "autobright" -> {
+                    Shell.cmd(
+                        "settings put system screen_brightness_mode ${if (active) 0 else 1}"
+                    ).submit()
+                }
+            }
+        }
+    }
+
+    private fun applyTouchProfileFromPanel(mode: String) {
+        val norm = when (mode.trim().lowercase()) {
+            "off", "responsive", "esports" -> mode.trim().lowercase()
+            else -> "default"
+        }
+        serviceScope.launch(Dispatchers.IO) {
+            val activePkg = activeGamePackage
+            if (!activePkg.isNullOrBlank()) {
+                val raw = telemetryCollector.readFileTextDirectOrSu(APP_APPLIST_PATH, false)
+                    ?: telemetryCollector.readFileTextDirectOrSu(APPLIST_PATH, checkRootGranted())
+                if (!raw.isNullOrBlank()) {
+                    runCatching {
+                        val rootObj = JSONObject(raw)
+                        if (rootObj.has(activePkg)) {
+                            val appObj = rootObj.getJSONObject(activePkg)
+                            appObj.put("touch_profile", norm)
+                            val updatedJson = rootObj.toString(2)
+                            File(APP_APPLIST_PATH).apply {
+                                parentFile?.mkdirs()
+                                writeText(updatedJson)
+                            }
+                            if (checkRootGranted()) {
+                                RootUtils.writeRootFile(APPLIST_PATH, updatedJson)
+                            }
+                        }
+                    }
+                }
+            }
+            if (checkRootGranted()) {
+                Shell.cmd("/data/adb/modules/XCaxs/system/bin/sys.xcaxs-profilesettings settouch $norm").submit()
+            }
+        }
+    }
+
     private var onRecordLastTapMs: Long = 0L
 
     private fun onMonitorTap() {
@@ -2166,6 +2375,9 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                     }
                     val liteEnabled = PropertyUtils.get(LITE_PROP, "0") == "1"
                     val bypassActive = cfg.standbyChg
+                    val guardText = (telemetryCollector.readFileTextDirectOrSu(APP_THERMAL_GUARD_PATH, false)
+                        ?: telemetryCollector.readFileTextDirectOrSu(DAEMON_THERMAL_GUARD_PATH, rootGranted))?.trim().orEmpty()
+                    val guardActive = guardText.startsWith("1")
 
                     // FPS Recorder status (daemon-owned state file, for the overlay).
                     val recordStateText = (telemetryCollector.readFileTextDirectOrSu(APP_RECORD_STATE_PATH, false)
@@ -2278,10 +2490,20 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                         panelState.isAutoMode = resolvedAuto
                         panelState.isLiteMode = liteEnabled
                         panelState.isBypassChargingActive = bypassActive
+                        panelState.thermalGuardActive = guardActive
                         panelState.currentProfileCode = normalizedCode
                         panelState.activeProfile = mappedActiveProfile
                         panelState.profileDurationText = durationFormatted
                         panelState.pingMs = measuredPing
+                        val recNow = panelState.recordState.startsWith("recording")
+                        val recIdx = panelState.quickTools.indexOfFirst { it.id == "record" }
+                        if (recIdx >= 0 && panelState.quickTools[recIdx].active != recNow) {
+                            panelState.quickTools[recIdx] = panelState.quickTools[recIdx].copy(active = recNow)
+                        }
+                        val bpIdx = panelState.quickTools.indexOfFirst { it.id == "bypass_charging" }
+                        if (bpIdx >= 0 && panelState.quickTools[bpIdx].active != bypassActive) {
+                            panelState.quickTools[bpIdx] = panelState.quickTools[bpIdx].copy(active = bypassActive)
+                        }
                     }
                 }
                 delay(if (panelState.floatingHudVisible) 400L else 1000L)
@@ -5120,4 +5342,211 @@ private fun RightWidgetDrawer(
         }
     }
 }
+}
+
+@Composable
+private fun AfkBlackScreenOverlay(
+    state: ZXSidePanelStateHolder,
+    onUnlock: () -> Unit
+) {
+    val burnInOffsets = remember {
+        listOf(
+            0 to 0,
+            -18 to -14,
+            18 to 14,
+            -14 to 18,
+            14 to -18,
+            0 to 20
+        )
+    }
+    var offsetIndex by remember { mutableIntStateOf(0) }
+    var clockStr by remember {
+        mutableStateOf(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()))
+    }
+    var isHoldingUnlock by remember { mutableStateOf(false) }
+    var holdProgress by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            clockStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+            delay(30_000L)
+            offsetIndex = (offsetIndex + 1) % burnInOffsets.size
+        }
+    }
+
+    LaunchedEffect(isHoldingUnlock) {
+        if (!isHoldingUnlock) {
+            holdProgress = 0f
+            return@LaunchedEffect
+        }
+        val steps = 20
+        for (step in 1..steps) {
+            delay(45L)
+            if (!isHoldingUnlock) return@LaunchedEffect
+            holdProgress = step / steps.toFloat()
+        }
+        onUnlock()
+    }
+
+    val (dx, dy) = burnInOffsets[offsetIndex]
+    val mutedFg = Color.White.copy(alpha = 0.62f)
+    val dimFg = Color.White.copy(alpha = 0.42f)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    while (true) {
+                        val ev = awaitPointerEvent(PointerEventPass.Main)
+                        if (ev.changes.none { it.pressed }) break
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .offset(x = dx.dp, y = dy.dp)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Icon(
+                imageVector = ZXSidePanelIcons.get("screen_lock"),
+                contentDescription = null,
+                tint = dimFg,
+                modifier = Modifier.size(28.dp)
+            )
+
+            Text(
+                text = clockStr,
+                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Light),
+                color = mutedFg
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = ZXSidePanelIcons.get(
+                            if (state.isBatteryCharging) "battery_charging" else "battery_std"
+                        ),
+                        contentDescription = null,
+                        tint = dimFg,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "${state.batteryLevel}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = mutedFg
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = ZXSidePanelIcons.get("thermostat"),
+                        contentDescription = null,
+                        tint = dimFg,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "${state.tempCelsius}°C",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = mutedFg
+                    )
+                }
+
+                if (state.isWifiNetwork || state.isCellularNetwork) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = ZXSidePanelIcons.get(
+                                if (state.isWifiNetwork) "wifi" else "signal_cellular"
+                            ),
+                            contentDescription = null,
+                            tint = dimFg,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = if (state.isWifiNetwork) "Wi-Fi" else "Data",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = dimFg
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = if (state.currentProfileCode == "3") {
+                    "AFK Download Mode (ECO) • Screen Awake"
+                } else {
+                    "AFK Black Screen Lock • Screen Awake"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = dimFg,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Surface(
+                shape = CircleShape,
+                color = Color.White.copy(alpha = if (isHoldingUnlock) 0.14f else 0.06f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+                modifier = Modifier
+                    .width(230.dp)
+                    .height(44.dp)
+                    .clip(CircleShape)
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            isHoldingUnlock = true
+                            try {
+                                while (true) {
+                                    val ev = awaitPointerEvent(PointerEventPass.Main)
+                                    if (ev.changes.none { it.pressed }) break
+                                }
+                            } finally {
+                                isHoldingUnlock = false
+                            }
+                        }
+                    }
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (holdProgress > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(holdProgress.coerceIn(0f, 1f))
+                                .background(Color.White.copy(alpha = 0.22f))
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = if (isHoldingUnlock) "Keep holding…" else "Press & hold to unlock",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                            color = mutedFg
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

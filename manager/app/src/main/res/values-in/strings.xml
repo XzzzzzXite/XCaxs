@@ -36,7 +36,7 @@
     <string name="cd_return">Kembali</string>
     <string name="cd_scan_icon">Pindai ikon</string>
     <string name="cd_search">Cari</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Wallpaper perangkat</string>
     <string name="charging_threshold">Ambang batas pengisian daya</string>
     <string name="charging_threshold_desc">Mulai mengisi daya secara otomatis saat level baterai di bawah ambang batas</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Info aplikasi</string>
     <string name="str_app_specific_settings_will_ove">Pengaturan khusus aplikasi akan menimpa pengaturan global, biarkan default untuk mewarisi konfigurasi global</string>
     <string name="str_apply_add_on_configurations_ta">Terapkan konfigurasi optimasi tambahan yang sesuai dengan perangkat; jika game mengalami penurunan performa, coba nonaktifkan item optimasi terkait</string>
-    <string name="str_archhaven_devs">Tim pengembang ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Penulis</string>
     <string name="str_auto_mode">Mode otomatis</string>
     <string name="str_available_nodes">Node target tersedia (%1$d)</string>
@@ -540,4 +540,22 @@
     <string name="str_update_channel">Perbarui saluran</string>
     <string name="str_view_full_license">Lihat lisensi penuh</string>
     <string name="str_view_on_github">Lihat di GitHub</string>
+    <string name="touch_profile_title">Tuning Sentuh &amp; SensiCaxs</string>
+    <string name="touch_profile_desc">Profil respons sentuh dan input boost lintas vendor</string>
+    <string name="touch_profile_app_title">Sensitivitas Sentuh (SensiCaxs)</string>
+    <string name="touch_profile_app_desc">Timpa profil respons sentuh global saat aplikasi ini berjalan</string>
+    <string name="touch_profile_default">Default</string>
+    <string name="touch_profile_off">Mati (Standar)</string>
+    <string name="touch_profile_responsive">Responsif</string>
+    <string name="touch_profile_esports">Esports</string>
+    <string name="smart_thermal_guard">Smart Thermal Guard</string>
+    <string name="smart_thermal_guard_desc">Turunkan frekuensi secara otomatis di tengah game saat suhu melewati batas</string>
+    <string name="smart_thermal_threshold">Batas Suhu Penurunan</string>
+    <string name="smart_thermal_threshold_desc">Turunkan clock saat mencapai %1$d°C (pulih 3°C lebih dingin)</string>
+    <string name="app_profile_override">Override Profil</string>
+    <string name="app_profile_override_desc">Pilih profil performa yang dijalankan otomatis untuk aplikasi ini</string>
+    <string name="app_profile_default">Default (Performa)</string>
+    <string name="app_profile_performance">Performa</string>
+    <string name="app_profile_balanced">Seimbang</string>
+    <string name="app_profile_eco">Hemat / Unduh</string>
 </resources>

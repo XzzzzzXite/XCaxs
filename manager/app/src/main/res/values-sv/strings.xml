@@ -36,7 +36,7 @@
     <string name="cd_return">Återgå</string>
     <string name="cd_scan_icon">Skanna ikon</string>
     <string name="cd_search">Sök</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Enhetens bakgrundsbild</string>
     <string name="charging_threshold">Laddningströskel</string>
     <string name="charging_threshold_desc">Starta automatisk laddning när batterinivån faller under tröskelvärdet</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Appinformation</string>
     <string name="str_app_specific_settings_will_ove">Appspecifika inställningar åsidosätter globala inställningar; behåll standard för att ärva global konfiguration</string>
     <string name="str_apply_add_on_configurations_ta">Tillämpa ytterligare optimeringskonfigurationer som är anpassade till enheten; om spelet presterar sämre, försök stänga av motsvarande optimeringsalternativ</string>
-    <string name="str_archhaven_devs">ArchHaven utvecklingsteam</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Författare</string>
     <string name="str_auto_mode">Automatiskt läge</string>
     <string name="str_available_nodes">Tillgängliga mål noder (%1$d)</string>

@@ -1487,15 +1487,12 @@ pub fn handle_background_apps_event_at(ctx: &mut DaemonContext, path: &str) {
             } else {
                 let manual = is_manual_mode(ctx);
                 log_info!("inotify", "game closed action={} game={}",
-                    if manual { "manual_close" } else { "exit_performance" }, gamestart);
+                    if manual { "manual_close" } else { "exit_profile" }, gamestart);
                 restore_resolution_target(ctx, &gamestart);
-                if manual {
-                    // Manual mode has no auto profile switch to clean up, so
-                    // restore the per-app overrides (refresh rate, DND,
-                    // renderer) directly here.
-                    restore_per_app_overrides(ctx);
-                }
+                restore_per_app_overrides(ctx);
+                crate::thermal_guard::clear_thermal_guard(ctx);
                 ctx.game.gamestart = None;
+                ctx.game.active_profile_applied = false;
                 ctx.game.active_app_name = None;
                 ctx.game.prelaunched_pkg = None;
                 ctx.game.prelaunch_until_ms = 0;

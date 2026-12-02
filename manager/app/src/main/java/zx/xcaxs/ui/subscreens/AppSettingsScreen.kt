@@ -286,9 +286,31 @@ fun AppSettingsScreen(
 
                 Column {
                     SectionHeader(stringResource(R.string.section_performance))
+                    val appProfileModes = listOf(
+                        stringResource(R.string.app_profile_default),
+                        stringResource(R.string.app_profile_performance),
+                        stringResource(R.string.app_profile_balanced),
+                        stringResource(R.string.app_profile_eco)
+                    )
+                    val appProfileValues = listOf("default", "performance", "balanced", "eco")
                     ExpressiveList(
                         modifier = Modifier.padding(horizontal = panePadding),
                         content = buildList {
+                            add {
+                                ExpressiveDropdownItem(
+                                    icon = Icons.Rounded.Tune,
+                                    title = stringResource(R.string.app_profile_override),
+                                    summary = stringResource(R.string.app_profile_override_desc),
+                                    items = appProfileModes,
+                                    selectedIndex = appProfileValues.indexOfFirst {
+                                        it.equals(displayConfig.app_profile, ignoreCase = true)
+                                    }.coerceAtLeast(0),
+                                    onItemSelected = { index ->
+                                        val value = appProfileValues[index]
+                                        packageName?.let { viewModel.updateSetting(it, "app_profile", value) }
+                                    }
+                                )
+                            }
                             add {
                                 ExpressiveDropdownItem(
                                     icon = Icons.Rounded.Speed,
@@ -362,6 +384,28 @@ fun AppSettingsScreen(
                                     onItemSelected = { index ->
                                         val value = listOf("default", "true", "false")[index]
                                         packageName?.let { viewModel.updateSetting(it, "dnd_on_gaming", value) }
+                                    }
+                                )
+                            }
+                            add {
+                                val touchProfileModes = listOf(
+                                    stringResource(R.string.touch_profile_default),
+                                    stringResource(R.string.touch_profile_off),
+                                    stringResource(R.string.touch_profile_responsive),
+                                    stringResource(R.string.touch_profile_esports)
+                                )
+                                val touchProfileValues = listOf("default", "off", "responsive", "esports")
+                                ExpressiveDropdownItem(
+                                    icon = Icons.Rounded.TouchApp,
+                                    title = stringResource(R.string.touch_profile_app_title),
+                                    summary = stringResource(R.string.touch_profile_app_desc),
+                                    items = touchProfileModes,
+                                    selectedIndex = touchProfileValues.indexOfFirst {
+                                        it.equals(displayConfig.touch_profile, ignoreCase = true)
+                                    }.coerceAtLeast(0),
+                                    onItemSelected = { index ->
+                                        val value = touchProfileValues[index]
+                                        packageName?.let { viewModel.updateSetting(it, "touch_profile", value) }
                                     }
                                 )
                             }

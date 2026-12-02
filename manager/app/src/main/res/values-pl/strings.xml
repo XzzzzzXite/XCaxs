@@ -36,7 +36,7 @@
     <string name="cd_return">Wstecz</string>
     <string name="cd_scan_icon">Skanuj ikonę</string>
     <string name="cd_search">Szukaj</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Tapeta urządzenia</string>
     <string name="charging_threshold">Próg ładowania</string>
     <string name="charging_threshold_desc">Rozpocznij ładowanie automatycznie, gdy poziom baterii spadnie poniżej progu</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Informacje o aplikacji</string>
     <string name="str_app_specific_settings_will_ove">Ustawienia specyficzne dla aplikacji zastąpią ustawienia globalne. Pozostawienie domyślnych powoduje dziedziczenie konfiguracji globalnej.</string>
     <string name="str_apply_add_on_configurations_ta">Zastosuj dodatkowe optymalizacje dostosowane do urządzenia. Jeśli wydajność gry spada, spróbuj wyłączyć odpowiednie opcje.</string>
-    <string name="str_archhaven_devs">Zespół programistów ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Tryb automatyczny</string>
     <string name="str_available_nodes">Dostępne węzły docelowe (%1$d)</string>

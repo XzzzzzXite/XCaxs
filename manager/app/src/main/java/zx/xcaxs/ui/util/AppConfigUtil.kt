@@ -30,5 +30,7 @@ data class AppConfig(
     val renderer: String = "default",
     val resolution_downscale: String = "default",
     val resolution_fps: String = "60",
-    val bypass_charging: String = "default"
+    val bypass_charging: String = "default",
+    val app_profile: String = "default",
+    val touch_profile: String = "default"
 )

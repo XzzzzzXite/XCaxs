@@ -101,6 +101,11 @@ pub struct XCaxsConfig {
     pub standby_chg: bool,
     #[serde(alias = "bypass_path")]
     pub standby_path: String,
+
+    // SensiCaxs Touch & Smart Thermal Guard
+    pub touch_profile: String,
+    pub smart_thermal_guard: bool,
+    pub smart_thermal_threshold_c: u8,
 }
 
 impl Default for XCaxsConfig {
@@ -171,6 +176,11 @@ impl Default for XCaxsConfig {
             // Standby Charge
             standby_chg: false,
             standby_path: "NEED_SETUP".to_string(),
+
+            // SensiCaxs Touch & Smart Thermal Guard
+            touch_profile: "default".to_string(),
+            smart_thermal_guard: false,
+            smart_thermal_threshold_c: 45,
         }
     }
 }
@@ -235,6 +245,9 @@ impl XCaxsConfig {
             "fpsged" => Ok(self.fpsged.to_string()),
             "standby_chg" | "bypass_chg" => Ok(self.standby_chg.to_string()),
             "standby_path" | "bypass_path" => Ok(self.standby_path.clone()),
+            "touch_profile" => Ok(self.touch_profile.clone()),
+            "smart_thermal_guard" => Ok(self.smart_thermal_guard.to_string()),
+            "smart_thermal_threshold_c" => Ok(self.smart_thermal_threshold_c.to_string()),
             _ => Err(format!("unknown config key: {key}")),
         }
     }
@@ -306,6 +319,22 @@ impl XCaxsConfig {
             "fpsged" => self.fpsged = parse_b(key, val)?,
             "standby_chg" | "bypass_chg" => self.standby_chg = parse_b(key, val)?,
             "standby_path" | "bypass_path" => self.standby_path = val.to_string(),
+            "touch_profile" => {
+                let norm = val.trim().to_ascii_lowercase();
+                match norm.as_str() {
+                    "default" | "responsive" | "esports" => self.touch_profile = norm,
+                    "off" | "stock" | "balanced" => self.touch_profile = "default".to_string(),
+                    _ => return Err(format!("invalid touch_profile: {val}")),
+                }
+            }
+            "smart_thermal_guard" => self.smart_thermal_guard = parse_b(key, val)?,
+            "smart_thermal_threshold_c" => {
+                let parsed = val
+                    .trim()
+                    .parse::<u8>()
+                    .map_err(|_| format!("invalid u8 for smart_thermal_threshold_c: {val}"))?;
+                self.smart_thermal_threshold_c = parsed.clamp(38, 55);
+            }
             _ => return Err(format!("unknown config key: {key}")),
         }
         Ok(())
@@ -884,5 +913,26 @@ mod tests {
         assert!(!app_data_dir.exists());
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn touch_profile_and_thermal_guard_defaults_and_clamping() {
+        let mut cfg = XCaxsConfig::default();
+        assert_eq!(cfg.touch_profile, "default");
+        assert!(!cfg.smart_thermal_guard);
+        assert_eq!(cfg.smart_thermal_threshold_c, 45);
+
+        assert!(cfg.set_key("touch_profile", "Esports").is_ok());
+        assert_eq!(cfg.get_key("touch_profile"), Ok("esports".to_string()));
+        assert!(cfg.set_key("touch_profile", "unknown_val").is_ok());
+        assert_eq!(cfg.get_key("touch_profile"), Ok("default".to_string()));
+
+        assert!(cfg.set_key("smart_thermal_guard", "1").is_ok());
+        assert_eq!(cfg.get_key("smart_thermal_guard"), Ok("true".to_string()));
+
+        assert!(cfg.set_key("smart_thermal_threshold_c", "10").is_ok());
+        assert_eq!(cfg.smart_thermal_threshold_c, 38);
+        assert!(cfg.set_key("smart_thermal_threshold_c", "90").is_ok());
+        assert_eq!(cfg.smart_thermal_threshold_c, 55);
     }
 }

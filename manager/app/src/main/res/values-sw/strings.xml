@@ -36,7 +36,7 @@
     <string name="cd_return">Rudi</string>
     <string name="cd_scan_icon">Changanua aikoni</string>
     <string name="cd_search">Tafuta</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Mandhari ya kifaa</string>
     <string name="charging_threshold">Kikomo cha kuchaji</string>
     <string name="charging_threshold_desc">Anza kuchaji kiotomatiki wakati betri iko chini ya kikomo</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">Maelezo ya programu</string>
     <string name="str_app_specific_settings_will_ove">Mipangilio maalum ya programu itashughulikia mipangilio ya jumla; weka default ili kurithi usanidi wa jumla</string>
     <string name="str_apply_add_on_configurations_ta">Tumia usanidi bora zaidi wa vifaa; ikiwa michezo ina utendaji duni, jaribu kuzima vipengele husika</string>
-    <string name="str_archhaven_devs">Timu ya Wasanidi wa ArchHaven</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Mwandishi</string>
     <string name="str_auto_mode">Hali otomatiki</string>
     <string name="str_available_nodes">Nodi zinazowezekana (%1$d)</string>

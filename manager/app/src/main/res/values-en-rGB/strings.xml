@@ -36,7 +36,7 @@
     <string name="cd_return">Return</string>
     <string name="cd_scan_icon">Scan icon</string>
     <string name="cd_search">Search</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Device wallpaper</string>
     <string name="charging_threshold">Charging threshold</string>
     <string name="charging_threshold_desc">Auto-charge when battery level drops below threshold</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">App info</string>
     <string name="str_app_specific_settings_will_ove">App-specific settings override global settings; keep default to inherit global config</string>
     <string name="str_apply_add_on_configurations_ta">Apply additional optimized configurations for your device; if game performance degrades, try disabling the corresponding optimization</string>
-    <string name="str_archhaven_devs">ArchHaven Devs</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Author</string>
     <string name="str_auto_mode">Auto mode</string>
     <string name="str_available_nodes">Available target nodes (%1$d)</string>

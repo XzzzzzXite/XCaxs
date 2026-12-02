@@ -1030,7 +1030,7 @@ internal fun WelcomeHubStage(
                     allAppsCount = allAppsCount,
                     onOpenSettings = onOpenSettings,
                     onOpenLibrary = onOpenLibrary,
-                    onSupport = { uriHandler.openUri("https://t.me/ZeshArch") },
+                    onSupport = { uriHandler.openUri("https://discord.gg/FcMgCrCPKC") },
                     onLearnMore = { uriHandler.openUri("https://github.com/XzzzzzXite/XCaxs") }
                 )
 

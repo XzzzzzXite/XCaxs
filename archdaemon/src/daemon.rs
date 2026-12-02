@@ -30,7 +30,7 @@ use crate::module::{check_module_version, is_kanged, runthermalcore, update_modu
 use crate::monitor::{read_app_status, reload_gamelist_cache};
 use crate::config::state::{restore_daemon_state, save_daemon_state};
 use crate::profile::{
-    apply_balanced_profile, apply_eco_profile, apply_performance_profile_inner,
+    apply_balanced_profile, apply_eco_profile,
     apply_per_app_overrides, get_low_power_state, get_screenstate,
     profile_mode_name, restore_per_app_overrides, run_profiler, show_sidepanel,
     update_game_info,
@@ -254,6 +254,10 @@ pub fn main_daemon() -> c_int {
         // here; sampling cadence comes from the 1s poll cap while active.
         recorder.tick(&mut ctx);
 
+        // Smart Thermal Guard: step down Performance clocks smoothly on high
+        // battery/skin temperature and restore when cooled.
+        crate::thermal_guard::tick_smart_thermal_guard(&mut ctx);
+
         let real_screen_state = get_screenstate(&ctx.current_system_cache);
 
         // Re-apply the frequency balance only when its inputs change, never on
@@ -337,6 +341,7 @@ pub fn main_daemon() -> c_int {
                     ctx.game.game_pids = [0; crate::core::MAX_GAME_PIDS];
                     ctx.game.game_pid_count = 0;
                     ctx.pid_retries = 0;
+                    ctx.game.active_profile_applied = false;
                     ctx.render.has_applied_renderer = false;
                     ctx.render.manual_sidepanel_shown = false;
                     ctx.need_profile_checkup = true;
@@ -363,7 +368,7 @@ pub fn main_daemon() -> c_int {
                 if real_screen_state { "on" } else { "off" }
             );
             if !real_screen_state {
-                if ctx.profile.cur_mode == ProfileMode::PerformanceProfile {
+                if ctx.game.gamestart.is_some() {
                     ctx.power.screen_off_timer = std::time::SystemTime::now()
                         .duration_since(std::time::UNIX_EPOCH)
                         .unwrap_or_default()
@@ -394,13 +399,16 @@ pub fn main_daemon() -> c_int {
                 ctx.power.grace_period_active = false;
                 ctx.power.screen_off_timer = 0;
                 effective_screen_state = 0;
+                ctx.game.active_profile_applied = false;
+                crate::thermal_guard::clear_thermal_guard(&mut ctx);
+                restore_per_app_overrides(&mut ctx);
                 ctx.need_profile_checkup = true;
             }
         }
 
         let gs_clone = ctx.game.gamestart.clone();
         if let Some(gs) = gs_clone.as_deref() {
-            if ctx.profile.cur_mode == ProfileMode::PerformanceProfile {
+            if ctx.game.active_profile_applied || ctx.profile.cur_mode == ProfileMode::PerformanceProfile {
                 let dropforeground_enabled = ctx.config.drop_foreground;
 
                 if dropforeground_enabled {
@@ -425,7 +433,10 @@ pub fn main_daemon() -> c_int {
                                 ctx.power.fg_away_active = false;
                                 ctx.power.fg_away_timer = 0;
                                 ctx.render.manual_sidepanel_shown = false;
+                                ctx.game.active_profile_applied = false;
                                 restore_resolution_target(&mut ctx, gs);
+                                restore_per_app_overrides(&mut ctx);
+                                crate::thermal_guard::clear_thermal_guard(&mut ctx);
                                 ctx.game.gamestart = None;
                                 ctx.game.active_app_name = None;
                                 ctx.game.prelaunched_pkg = None;
@@ -468,7 +479,7 @@ pub fn main_daemon() -> c_int {
         {
             let gs = ctx.game.gamestart.as_deref().unwrap().to_string();
             if !ctx.need_profile_checkup
-                && ctx.profile.cur_mode == ProfileMode::PerformanceProfile
+                && ctx.game.active_profile_applied
                 && ctx.render.has_applied_renderer
                 && ctx.game.game_pid_count > 0
             {
@@ -541,11 +552,14 @@ pub fn main_daemon() -> c_int {
                         log_error!("profile", "no pid found app={} after retries=5 action=drop",
                             ctx.game.active_app_name.as_deref().unwrap_or(&gs));
                         ctx.game.gamestart = None;
+                        ctx.game.active_profile_applied = false;
                         ctx.game.active_app_name = None;
                         ctx.game.prelaunched_pkg = None;
                         ctx.game.prelaunch_until_ms = 0;
                         ctx.pid_retries = 0;
                         ctx.render.manual_sidepanel_shown = false;
+                        restore_per_app_overrides(&mut ctx);
+                        crate::thermal_guard::clear_thermal_guard(&mut ctx);
                         ctx.need_profile_checkup = true;
                         update_game_info(&ctx);
                         continue;
@@ -562,14 +576,16 @@ pub fn main_daemon() -> c_int {
                 }
             }
             if !is_manual_mode {
-                apply_performance_profile_inner(&mut ctx);
+                crate::profile::apply_app_profile_for_game(&mut ctx);
             } else {
                 // Manual mode: per-app options (lite mode, DND on gaming,
-                // per-game refresh rate, preload) still apply - only the
-                // profile itself is not auto-applied, so the user's manually
-                // selected profile stays untouched.
+                // per-game refresh rate, preload, touch profile) still apply -
+                // only the profile itself is not auto-applied, so the user's
+                // manually selected profile stays untouched.
                 if !ctx.render.manual_sidepanel_shown {
                     apply_per_app_overrides(&mut ctx);
+                    crate::profile::apply_per_app_touch(&mut ctx);
+                    ctx.game.active_profile_applied = true;
                     save_daemon_state(&ctx);
                     // Show the sidepanel directly for the detected game: no
                     // profile application, no profile notification.
@@ -611,6 +627,7 @@ fn cleanup_on_exit(ctx: &mut DaemonContext) {
         ctx.bypass.bypass_applied = false;
     }
     restore_per_app_overrides(ctx);
+    crate::thermal_guard::clear_thermal_guard(ctx);
     let _ = systemv("pkill -TERM -f sys.xcaxs-rianixiathermalcore >/dev/null 2>&1");
     set("sys.xcaxs.service", "");
     set("sys.xcaxs.state", "stopped");

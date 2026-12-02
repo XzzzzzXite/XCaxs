@@ -36,7 +36,7 @@
     <string name="cd_return">Vrati se</string>
     <string name="cd_scan_icon">Skeniraj ikonu</string>
     <string name="cd_search">Pretraži</string>
-    <string name="cd_telegram">Telegram</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">Pozadina uređaja</string>
     <string name="charging_threshold">Prag punjenja</string>
     <string name="charging_threshold_desc">Automatski počinje punjenje kada je nivo baterije ispod praga</string>
@@ -298,7 +298,7 @@
     <string name="str_app_info">Informacije o aplikaciji</string>
     <string name="str_app_specific_settings_will_ove">Postavke specifične za aplikaciju će nadjačati globalne postavke; ostavite podrazumijevane vrijednosti da naslijedite globalnu konfiguraciju</string>
     <string name="str_apply_add_on_configurations_ta">Primijeni dodatne optimizacije prilagođene uređaju; ako igra ima pad performansi, pokušajte isključiti odgovarajuće optimizacije</string>
-    <string name="str_archhaven_devs">ArchHaven razvojni tim</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">Autor</string>
     <string name="str_auto_mode">Automatski režim</string>
     <string name="str_available_nodes">Dostupni ciljni čvorovi (%1$d)</string>

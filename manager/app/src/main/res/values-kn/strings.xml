@@ -36,7 +36,7 @@
     <string name="cd_return">ಹಿಂತಿರುಗಿ</string>
     <string name="cd_scan_icon">ಐಕನ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
     <string name="cd_search">ಹುಡುಕಿ</string>
-    <string name="cd_telegram">ಟೆಲಿಗ್ರಾಂ</string>
+    <string name="cd_telegram">Discord</string>
     <string name="cd_wallpaper">ಸಾಧನದ ವಾಲ್‌ಪೇಪರ್</string>
     <string name="charging_threshold">ಚಾರ್ಜಿಂಗ್ ಮಿತಿ</string>
     <string name="charging_threshold_desc">ಬ್ಯಾಟರಿ ಮಟ್ಟವು ಮಿತಿಗಿಂತ ಕಡಿಮೆಯಾದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಚಾರ್ಜಿಂಗ್ ಪ್ರಾರಂಭಿಸಿ</string>
@@ -297,7 +297,7 @@
     <string name="str_app_info">ಅಪ್ಲಿಕೇಶನ್ ಮಾಹಿತಿ</string>
     <string name="str_app_specific_settings_will_ove">ಅಪ್ಲಿಕೇಶನ್-ನಿರ್ದಿಷ್ಟ ಸೆಟ್ಟಿಂಗ್ಗಳು ಜಾಗತಿಕ ಸೆಟ್ಟಿಂಗ್ಗಳನ್ನು ಅತಿಕ್ರಮಿಸುತ್ತವೆ, ಡೀಫಾಲ್ಟ್ ಅನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದು ಜಾಗತಿಕ ಸಂರಚನೆಯನ್ನು ಆನುವಂಶಿಕವಾಗಿ ಪಡೆಯುತ್ತದೆ</string>
     <string name="str_apply_add_on_configurations_ta">ಸಾಧನಕ್ಕೆ ಸೂಕ್ತವಾದ ಹೆಚ್ಚುವರಿ ಆಪ್ಟಿಮೈಸೇಶನ್ ಸಂರಚನೆಗಳನ್ನು ಅನ್ವಯಿಸಿ; ಆಟದಲ್ಲಿ ಕಾರ್ಯಕ್ಷಮತೆ ಇಳಿಮುಖವಾದರೆ, ಅನುಗುಣವಾದ ಆಪ್ಟಿಮೈಸೇಶನ್ ಐಟಂಗಳನ್ನು ಆಫ್ ಮಾಡಲು ಪ್ರಯತ್ನಿಸಿ</string>
-    <string name="str_archhaven_devs">ArchHaven ಅಭಿವೃದ್ಧಿ ತಂಡ</string>
+    <string name="str_archhaven_devs">SensiCaxs</string>
     <string name="str_author">ಲೇಖಕ</string>
     <string name="str_auto_mode">ಸ್ವಯಂ ಮೋಡ್</string>
     <string name="str_available_nodes">ಲಭ್ಯವಿರುವ ಗುರಿ ನೋಡ್‌ಗಳು (%1$d)</string>

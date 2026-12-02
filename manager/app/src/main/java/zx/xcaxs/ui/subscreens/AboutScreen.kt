@@ -204,7 +204,7 @@ fun AboutScreen(navController: NavController) {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         FilledTonalButton(
-                            onClick = { openLink("https://github.com/XzzzzzXite/XCaxs/issues") },
+                            onClick = { openLink("https://discord.gg/FcMgCrCPKC") },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -212,7 +212,7 @@ fun AboutScreen(navController: NavController) {
                             )
                         ) {
                             Icon(
-                                painter = painterResource(id = R.drawable.ic_github),
+                                painter = painterResource(id = R.drawable.ic_discord),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )

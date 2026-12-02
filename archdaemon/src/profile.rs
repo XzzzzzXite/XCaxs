@@ -247,16 +247,42 @@ pub fn apply_per_app_overrides(ctx: &mut DaemonContext) {
 }
 
 // ---------------------------------------------------------------------------
-// restore_per_app_overrides
+// apply_per_app_touch / restore_per_app_overrides
 // ---------------------------------------------------------------------------
-/// Restores per-app overrides once a game session ends in manual mode (auto
-/// mode restores them through apply_balanced_profile / apply_eco_profile).
-/// Idempotent: every piece of saved state is cleared as it is restored, so
-/// repeated calls are no-ops.
+/// Applies per-app `touch_profile` override (`off`, `responsive`, `esports`)
+/// on top of the active profile, or restores global touch state when cleared.
+pub fn apply_per_app_touch(ctx: &mut DaemonContext) {
+    let raw = ctx.opts_touch_profile().trim().to_ascii_lowercase();
+    match raw.as_str() {
+        "off" | "responsive" | "esports" => {
+            systemv(&format!("sys.xcaxs-profilesettings settouch {raw}"));
+            ctx.render.touch_override_applied = true;
+            log_info!("touch", "per-app touch profile applied mode={}", raw);
+        }
+        _ => {
+            if ctx.render.touch_override_applied {
+                let target = if ctx.profile.cur_mode == ProfileMode::PerformanceProfile
+                    && ctx.config.touch_profile != "esports"
+                {
+                    "responsive".to_string()
+                } else {
+                    ctx.config.touch_profile.clone()
+                };
+                systemv(&format!("sys.xcaxs-profilesettings settouch {target}"));
+                ctx.render.touch_override_applied = false;
+            }
+        }
+    }
+}
+
+/// Restores per-app overrides once a game session ends. Idempotent: every
+/// piece of saved state is cleared as it is restored, so repeated calls are
+/// safe no-ops.
 pub fn restore_per_app_overrides(ctx: &mut DaemonContext) {
     let had_refresh = ctx.display.saved_refresh_rate > 0;
     let had_dnd = ctx.dnd_enabled;
     let had_renderer = !ctx.saved_renderer_str().is_empty();
+    let had_touch = ctx.render.touch_override_applied;
 
     if had_refresh {
         apply_dynamic_refresh_rate(ctx.display.saved_refresh_rate);
@@ -273,15 +299,91 @@ pub fn restore_per_app_overrides(ctx: &mut DaemonContext) {
 
     restore_saved_renderer(ctx);
 
+    if had_touch {
+        let target = ctx.config.touch_profile.clone();
+        systemv(&format!("sys.xcaxs-profilesettings settouch {target}"));
+        ctx.render.touch_override_applied = false;
+    }
+
     if had_refresh || had_dnd || had_renderer {
         fileops::remove_file_best_effort(DAEMON_STATE_FILE);
     }
 }
 
 // ---------------------------------------------------------------------------
-// apply_performance_profile_inner
+// apply_app_profile_for_game / apply_performance_profile_inner
 // ---------------------------------------------------------------------------
+/// Applies the resolved per-app profile (`default`/`performance` -> 1,
+/// `balanced` -> 2, `eco` -> 3) while keeping per-app overrides (lite mode,
+/// DND, refresh rate, preload, touch profile) intact.
+pub fn apply_app_profile_for_game(ctx: &mut DaemonContext) {
+    let override_raw = ctx.opts_app_profile().trim().to_ascii_lowercase();
+    let (mode_id, target_mode, mode_key, toast_msg, notif_title, notif_body) =
+        match override_raw.as_str() {
+            "eco" => (
+                3,
+                ProfileMode::EcoMode,
+                "eco",
+                "Applying Eco Mode (Per-App)",
+                "ECO Mode",
+                "App override: Endurance",
+            ),
+            "balanced" => (
+                2,
+                ProfileMode::BalancedProfile,
+                "balanced",
+                "Applying Balanced Profile (Per-App)",
+                "Balanced Profile",
+                "App override: Optimal",
+            ),
+            _ => {
+                apply_performance_profile_inner(ctx);
+                return;
+            }
+        };
+
+    crate::thermal_guard::clear_thermal_guard(ctx);
+    toast(toast_msg);
+
+    let prev_mode = ctx.profile.cur_mode;
+    ctx.profile.cur_mode = target_mode;
+    ctx.need_profile_checkup = false;
+
+    let app_name = ctx
+        .game
+        .active_app_name
+        .as_deref()
+        .unwrap_or(ctx.game.gamestart.as_deref().unwrap_or("unknown"));
+    let pkg = ctx.game.gamestart.as_deref().unwrap_or("unknown");
+    notify(notif_title, &format!("{notif_body} at {app_name}"), false, 0, None);
+    log_info!(
+        "profile",
+        "profile changed from={} to={} reason=app_override app={} pkg={}",
+        profile_mode_name(prev_mode),
+        mode_key,
+        app_name,
+        pkg
+    );
+
+    apply_per_app_overrides(ctx);
+
+    let start = std::time::Instant::now();
+    run_profiler(mode_id, ctx);
+    let elapsed = start.elapsed().as_secs_f64();
+    log_info!(
+        "profile",
+        "profile applied name={} reason=app_override elapsed={:.4}s",
+        mode_key,
+        elapsed
+    );
+
+    apply_per_app_touch(ctx);
+    ctx.game.active_profile_applied = true;
+    save_daemon_state(ctx);
+}
+
 pub fn apply_performance_profile_inner(ctx: &mut DaemonContext) {
+    crate::thermal_guard::clear_thermal_guard(ctx);
     toast("Applying Performance Profile");
 
     let prev_mode = ctx.profile.cur_mode;
@@ -301,6 +403,8 @@ pub fn apply_performance_profile_inner(ctx: &mut DaemonContext) {
     let elapsed = start.elapsed().as_secs_f64();
     log_info!("profile", "profile applied name=performance elapsed={:.4}s", elapsed);
 
+    apply_per_app_touch(ctx);
+    ctx.game.active_profile_applied = true;
     save_daemon_state(ctx);
 }
 
@@ -308,6 +412,11 @@ pub fn apply_performance_profile_inner(ctx: &mut DaemonContext) {
 // apply_eco_profile
 // ---------------------------------------------------------------------------
 pub fn apply_eco_profile(ctx: &mut DaemonContext) {
+    crate::thermal_guard::clear_thermal_guard(ctx);
+    if ctx.game.gamestart.is_none() {
+        restore_per_app_overrides(ctx);
+    }
+
     if ctx.profile.cur_mode == ProfileMode::EcoMode {
         return;
     }
@@ -321,20 +430,7 @@ pub fn apply_eco_profile(ctx: &mut DaemonContext) {
     notify("ECO Mode", "System is now at Endurance state", false, 0, None);
     log_info!("profile", "profile changed from={} to=eco reason=low_power", profile_mode_name(prev_mode));
 
-    if ctx.display.saved_refresh_rate > 0 {
-        apply_dynamic_refresh_rate(ctx.display.saved_refresh_rate);
-        ctx.display.saved_refresh_rate = -1;
-    }
-
-    if ctx.dnd_enabled {
-        if ctx.display.saved_zen_mode == 0 {
-            systemv("sys.xcaxs-profilesettings disableDND");
-        }
-        ctx.dnd_enabled = false;
-    }
-    ctx.display.saved_zen_mode = -1;
-
-    restore_saved_renderer(ctx);
+    restore_per_app_overrides(ctx);
 
     let start = std::time::Instant::now();
     run_profiler(3, ctx);
@@ -348,6 +444,11 @@ pub fn apply_eco_profile(ctx: &mut DaemonContext) {
 // apply_balanced_profile
 // ---------------------------------------------------------------------------
 pub fn apply_balanced_profile(ctx: &mut DaemonContext) {
+    crate::thermal_guard::clear_thermal_guard(ctx);
+    if ctx.game.gamestart.is_none() {
+        restore_per_app_overrides(ctx);
+    }
+
     if ctx.is_initialize_complete && ctx.profile.cur_mode == ProfileMode::BalancedProfile {
         return;
     }
@@ -364,20 +465,7 @@ pub fn apply_balanced_profile(ctx: &mut DaemonContext) {
         if ctx.is_initialize_complete { "idle" } else { "startup" }
     );
 
-    if ctx.display.saved_refresh_rate > 0 {
-        apply_dynamic_refresh_rate(ctx.display.saved_refresh_rate);
-        ctx.display.saved_refresh_rate = -1;
-    }
-
-    if ctx.dnd_enabled {
-        if ctx.display.saved_zen_mode == 0 {
-            systemv("sys.xcaxs-profilesettings disableDND");
-        }
-        ctx.dnd_enabled = false;
-    }
-    ctx.display.saved_zen_mode = -1;
-
-    restore_saved_renderer(ctx);
+    restore_per_app_overrides(ctx);
 
     let start = std::time::Instant::now();
     run_profiler(2, ctx);
@@ -417,6 +505,8 @@ pub fn load_game_config_for_pkg(pkg: &str, options: &mut GameConfig) -> bool {
     GameConfig::set_field(&mut options.resolution_downscale, "default");
     GameConfig::set_field(&mut options.resolution_fps, "default");
     GameConfig::set_field(&mut options.bypass_charging, "default");
+    GameConfig::set_field(&mut options.app_profile, "default");
+    GameConfig::set_field(&mut options.touch_profile, "default");
     false
 }
 
@@ -484,12 +574,14 @@ pub fn apply_prelaunch_game(ctx: &mut DaemonContext, pkg: &str) {
     }
     ctx.render.has_applied_renderer = true;
 
-    // 2. Apply per-app overrides in BOTH Auto Mode and Manual Mode.
+    // 2. Apply per-app profile/overrides in BOTH Auto Mode and Manual Mode.
     let manual = is_manual_mode(ctx);
     if !manual {
-        apply_performance_profile_inner(ctx);
+        apply_app_profile_for_game(ctx);
     } else {
         apply_per_app_overrides(ctx);
+        apply_per_app_touch(ctx);
+        ctx.game.active_profile_applied = true;
         save_daemon_state(ctx);
         ctx.render.manual_sidepanel_shown = true;
     }
@@ -565,6 +657,8 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
     let mut resolution_downscale = String::new();
     let mut resolution_fps = String::new();
     let mut bypass_charging = String::new();
+    let mut app_profile = String::new();
+    let mut touch_profile = String::new();
 
     for entry in cache_vec.iter() {
         let entry_pkg = entry.field_as_str(&entry.package);
@@ -579,6 +673,8 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
             resolution_downscale = entry.field_as_str(&entry.resolution_downscale).to_string();
             resolution_fps = entry.field_as_str(&entry.resolution_fps).to_string();
             bypass_charging = entry.field_as_str(&entry.bypass_charging).to_string();
+            app_profile = entry.field_as_str(&entry.app_profile).to_string();
+            touch_profile = entry.field_as_str(&entry.touch_profile).to_string();
             break;
         }
     }
@@ -593,6 +689,8 @@ pub fn get_gamestart(options: &mut GameConfig, cache: &SystemStateCache) -> Opti
         GameConfig::set_field(&mut options.resolution_downscale, &resolution_downscale);
         GameConfig::set_field(&mut options.resolution_fps, &resolution_fps);
         GameConfig::set_field(&mut options.bypass_charging, &bypass_charging);
+        GameConfig::set_field(&mut options.app_profile, &app_profile);
+        GameConfig::set_field(&mut options.touch_profile, &touch_profile);
     }
 
     if !match_found {

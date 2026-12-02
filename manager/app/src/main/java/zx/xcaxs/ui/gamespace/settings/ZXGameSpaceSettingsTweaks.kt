@@ -90,6 +90,7 @@ import androidx.compose.material.icons.rounded.SwapVerticalCircle
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.ThermostatAuto
 import androidx.compose.material.icons.rounded.Timeline
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
@@ -461,6 +462,7 @@ private fun TweaksMainSubPane(
 
     val refreshRateDropDown = rememberZXDropDownState()
     val rendererDropDown = rememberZXDropDownState()
+    val touchProfileDropDown = rememberZXDropDownState()
 
     var isFullModeEnabled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -833,6 +835,15 @@ private fun TweaksMainSubPane(
                     onCheckedChange = { tweakViewModel.updateThermalCore(it) }
                 )
             }
+            cards.add {
+                SettingsSwitchCard(
+                    icon = Icons.Rounded.Thermostat,
+                    title = stringResource(R.string.smart_thermal_guard),
+                    summary = stringResource(R.string.smart_thermal_guard_desc),
+                    checked = tweakViewModel.smartThermalGuardState ?: false,
+                    onCheckedChange = { tweakViewModel.updateSmartThermalGuard(it) }
+                )
+            }
             if (isFullModeEnabled) {
                 cards.add {
                     SettingsSwitchCard(
@@ -888,6 +899,21 @@ private fun TweaksMainSubPane(
                     onClick = { onNavigateToSubTab(TweaksSubTab.DisplayColor) },
                     focusRequester = subTabCardRequesters[TweaksSubTab.DisplayColor],
                     onPositioned = { onCardPositioned(TweaksSubTab.DisplayColor) },
+                    shape = blockMiddleShape
+                )
+
+                val touchBadge = when (tweakViewModel.touchProfileState.lowercase()) {
+                    "responsive" -> stringResource(R.string.touch_profile_responsive)
+                    "esports" -> stringResource(R.string.touch_profile_esports)
+                    else -> stringResource(R.string.touch_profile_default)
+                }
+                SettingsActionCard(
+                    icon = Icons.Rounded.TouchApp,
+                    title = stringResource(R.string.touch_profile_title),
+                    summary = stringResource(R.string.touch_profile_desc),
+                    trailingBadge = touchBadge,
+                    onClick = { touchProfileDropDown.show() },
+                    modifier = Modifier.zxDropDownAnchor(touchProfileDropDown),
                     shape = blockBottomShape
                 )
             }
@@ -975,6 +1001,21 @@ private fun TweaksMainSubPane(
             options = rendererOptions,
             selectedOption = rendererOptions.firstOrNull { it.second.equals(currentRenderer, ignoreCase = true) },
             onOptionSelected = { (_, reason) -> tweakViewModel.executeSetRenderer(reason, context) },
+            optionLabel = { it.first }
+        )
+
+        val touchOptions = remember(context) {
+            listOf(
+                context.getString(R.string.touch_profile_default) to "default",
+                context.getString(R.string.touch_profile_responsive) to "responsive",
+                context.getString(R.string.touch_profile_esports) to "esports"
+            )
+        }
+        ZXDropDownMenu(
+            state = touchProfileDropDown,
+            options = touchOptions,
+            selectedOption = touchOptions.firstOrNull { it.second.equals(tweakViewModel.touchProfileState, ignoreCase = true) },
+            onOptionSelected = { (_, mode) -> tweakViewModel.updateTouchProfile(mode) },
             optionLabel = { it.first }
         )
     }
