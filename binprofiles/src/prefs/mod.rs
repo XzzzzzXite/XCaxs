@@ -763,11 +763,8 @@ fn apply_logd(kill_logd: bool) {
         for logger in &LIST_LOGGER {
             let _ = Command::new("stop").arg(logger).status();
         }
-    } else {
-        for logger in &LIST_LOGGER {
-            let _ = Command::new("start").arg(logger).status();
-        }
     }
+    // Leave system logging/diagnostic services at their ROM defaults when kill_logd is false.
 }
 
 pub fn prefsettings() -> bool {

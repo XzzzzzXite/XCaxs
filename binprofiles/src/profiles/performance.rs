@@ -45,7 +45,7 @@ pub fn performance_profile() {
 
     // 2. Resolve governor CPU / I/O scheduler / Mali GPU
     let c = cfg();
-    let cpu_gov = first_or(&[&c.custom_performance_cpu_gov], "powersave");
+    let cpu_gov = first_or(&[&c.custom_performance_cpu_gov], "performance");
     let io_scheduler = first_or(
         &[
             &c.custom_performance_io,

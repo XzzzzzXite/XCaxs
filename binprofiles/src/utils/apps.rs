@@ -39,7 +39,17 @@ pub fn clear_background_apps() {
         }
     }
 
-    let exclude = ["com.android.systemui", "com.android.settings", "android", "system"];
+    let exclude = [
+        "com.android.systemui",
+        "com.android.settings",
+        "android",
+        "system",
+        "zx.xcaxs",
+        "magisk",
+        "kernelsu",
+        "apatch",
+        "inputmethod",
+    ];
 
     for pkg in invisible_pkgs {
         if visible_pkgs.contains(&pkg) {

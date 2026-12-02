@@ -139,11 +139,11 @@ pub fn notify(title: &str, fmt: &str, chrono: bool, timeout_ms: i32, args: Optio
 
     let status = if timeout_ms > 0 {
         systemv(&format!(
-            "su -c \"am broadcast -a {action} -n {component} --es notifytitle '{safe_title}' --es notifytext '{safe_message}' --ez chrono_bool {chrono_str} --es timeout '{timeout_ms}' >/dev/null 2>&1\""
+            "am broadcast -a {action} -n {component} --es notifytitle '{safe_title}' --es notifytext '{safe_message}' --ez chrono_bool {chrono_str} --es timeout '{timeout_ms}' >/dev/null 2>&1"
         ))
     } else {
         systemv(&format!(
-            "su -c \"am broadcast -a {action} -n {component} --es notifytitle '{safe_title}' --es notifytext '{safe_message}' --ez chrono_bool {chrono_str} >/dev/null 2>&1\""
+            "am broadcast -a {action} -n {component} --es notifytitle '{safe_title}' --es notifytext '{safe_message}' --ez chrono_bool {chrono_str} >/dev/null 2>&1"
         ))
     };
     if status != 0 {
@@ -158,7 +158,7 @@ pub fn toast(message: &str) {
     if archconfig::load().show_toast {
         let safe_message = escape_shell_string(message);
         let exit = systemv(&format!(
-            "su -c \"am broadcast -a zx.xcaxs.ACTION_MANAGE -n zx.xcaxs/.receiver.ZenithReceiver --es toasttext '{safe_message}' >/dev/null 2>&1\""
+            "am broadcast -a zx.xcaxs.ACTION_MANAGE -n zx.xcaxs/.receiver.ZenithReceiver --es toasttext '{safe_message}' >/dev/null 2>&1"
         ));
         if exit != 0 {
             log_warn!("notify", "toast broadcast failed message={message}");

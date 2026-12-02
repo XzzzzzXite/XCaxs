@@ -494,6 +494,7 @@ pub static CACHE_MUTEX: OnceLock<std::sync::Mutex<()>> = OnceLock::new();
 pub static JAVA_LOCK_PIPE_WRITE: OnceLock<std::sync::atomic::AtomicI32> = OnceLock::new();
 pub static JAVA_LOCK_PIPE_READ: OnceLock<std::sync::atomic::AtomicI32> = OnceLock::new();
 pub static JAVA_DAEMON_DIED: OnceLock<std::sync::atomic::AtomicBool> = OnceLock::new();
+pub static CLEAN_EXIT_REQUESTED: OnceLock<std::sync::atomic::AtomicBool> = OnceLock::new();
 pub static CUSTOM_LOG_TAG: OnceLock<std::sync::Mutex<Option<String>>> = OnceLock::new();
 
 pub fn init_globals() {
@@ -503,6 +504,7 @@ pub fn init_globals() {
     let _ = JAVA_LOCK_PIPE_WRITE.set(std::sync::atomic::AtomicI32::new(-1));
     let _ = JAVA_LOCK_PIPE_READ.set(std::sync::atomic::AtomicI32::new(-1));
     let _ = JAVA_DAEMON_DIED.set(std::sync::atomic::AtomicBool::new(false));
+    let _ = CLEAN_EXIT_REQUESTED.set(std::sync::atomic::AtomicBool::new(false));
     let _ = CUSTOM_LOG_TAG.set(std::sync::Mutex::new(None));
 }
 
@@ -532,6 +534,19 @@ pub fn java_daemon_died() -> bool {
 
 pub fn set_java_daemon_died(v: bool) {
     if let Some(c) = JAVA_DAEMON_DIED.get() {
+        c.store(v, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+pub fn clean_exit_requested() -> bool {
+    CLEAN_EXIT_REQUESTED
+        .get()
+        .map(|c| c.load(std::sync::atomic::Ordering::Relaxed))
+        .unwrap_or(false)
+}
+
+pub fn set_clean_exit_requested(v: bool) {
+    if let Some(c) = CLEAN_EXIT_REQUESTED.get() {
         c.store(v, std::sync::atomic::Ordering::Relaxed);
     }
 }

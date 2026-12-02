@@ -96,7 +96,7 @@ install_manager() {
         if [ "$i" -ge "$MAX_TIMEOUT" ]; then
             echo "[!] Installation took too long. Stopping..."
             kill -9 "$pid" 2>/dev/null
-            echo "Timeout: Installation exceeded 10 seconds" > "$tmp_log"
+            echo "Timeout: Installation exceeded 30 seconds" > "$tmp_log"
             break
         fi
     done
@@ -341,20 +341,9 @@ if [ ! -f "$MODULE_CONFIG/API/current_modes" ]; then
     echo 1 > "$MODULE_CONFIG/API/current_modes"
 fi
 
-echo "- Setting up config.json..."
-BIN_STAGE="$TMP_DIR/sys.xcaxs-service"
-if [ -f "$MODPATH/system/bin/sys.xcaxs-service" ]; then
-    cp "$MODPATH/system/bin/sys.xcaxs-service" "$BIN_STAGE" && {
-        chmod 0755 "$BIN_STAGE"
-        "$BIN_STAGE" --config-set soc_type "$soctype"
-        "$BIN_STAGE" --config-set debug_mode false
-        rm -f "$BIN_STAGE"
-    }
-fi
-
 extract "$ZIPFILE" XCaxs.apk "$MODPATH"
 
-# Install Apps
+# Install Apps before --config-set so /data/data/zx.xcaxs exists with proper app ownership
 APP_INSTALLED=false
 
 if ! _prepare_apk; then
@@ -364,6 +353,17 @@ else
         APP_INSTALLED=true
     fi
     _cleanup_apk
+fi
+
+echo "- Setting up config.json..."
+BIN_STAGE="$TMP_DIR/sys.xcaxs-service"
+if [ -f "$MODPATH/system/bin/sys.xcaxs-service" ]; then
+    cp "$MODPATH/system/bin/sys.xcaxs-service" "$BIN_STAGE" && {
+        chmod 0755 "$BIN_STAGE"
+        "$BIN_STAGE" --config-set soc_type "$soctype"
+        "$BIN_STAGE" --config-set debug_mode false
+        rm -f "$BIN_STAGE"
+    }
 fi
 
 # Enable Launcher and grant permissions ONLY if app installed successfully

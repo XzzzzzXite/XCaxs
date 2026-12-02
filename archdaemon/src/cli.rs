@@ -336,7 +336,7 @@ pub fn clearlogs() {
         }
     }
     log_info!("cli", "cleared all log files and rotated generations");
-    systemv("su -c \"am broadcast -a zx.xcaxs.ACTION_MANAGE -n zx.xcaxs/.receiver.ZenithReceiver --ez clearall true >/dev/null 2>&1\"");
+    systemv("am broadcast -a zx.xcaxs.ACTION_MANAGE -n zx.xcaxs/.receiver.ZenithReceiver --ez clearall true >/dev/null 2>&1");
 }
 
 // ---------------------------------------------------------------------------
@@ -380,7 +380,7 @@ pub fn shownotifications() {
 // hidenotifications
 // ---------------------------------------------------------------------------
 pub fn hidenotifications() {
-    systemv("su -c \"am broadcast -a zx.xcaxs.ACTION_MANAGE -n zx.xcaxs/.receiver.ZenithReceiver --ez clearall true >/dev/null 2>&1\"");
+    systemv("am broadcast -a zx.xcaxs.ACTION_MANAGE -n zx.xcaxs/.receiver.ZenithReceiver --ez clearall true >/dev/null 2>&1");
 }
 
 // ---------------------------------------------------------------------------
@@ -413,25 +413,27 @@ pub fn expose_telemetry_access() {
         "cur_freq", "max_freq", "min_freq", "load", "utilization",
     ];
 
-    fileops::create_dir_all_best_effort("/data/data/zx.xcaxs/API");
     fileops::create_dir_all_best_effort("/data/adb/.config/XCaxs/API");
     archconfig::sync_mirror();
-    let mirror_pairs = [
-        ("/data/adb/.config/XCaxs/API/current_profile", "/data/data/zx.xcaxs/API/current_profile"),
-        ("/data/adb/.config/XCaxs/API/gameinfo", "/data/data/zx.xcaxs/API/gameinfo"),
-        ("/data/adb/.config/XCaxs/API/current_modes", "/data/data/zx.xcaxs/API/current_modes"),
-        ("/data/adb/.config/XCaxs/API/record_state", "/data/data/zx.xcaxs/API/record_state"),
-        ("/data/adb/.config/XCaxs/API/current_fps", "/data/data/zx.xcaxs/API/current_fps"),
-        ("/data/adb/.config/XCaxs/app_status", "/data/data/zx.xcaxs/API/app_status"),
-        ("/data/adb/.config/XCaxs/gamelist/xcaxsApplist.json", "/data/data/zx.xcaxs/API/xcaxsApplist.json"),
-    ];
-    for (src, dst) in &mirror_pairs {
-        if let Ok(content) = std::fs::read_to_string(src) {
-            let _ = crate::io::write2file(dst, false, false, &content);
+    if std::path::Path::new("/data/data/zx.xcaxs").is_dir() {
+        fileops::create_dir_all_best_effort("/data/data/zx.xcaxs/API");
+        let mirror_pairs = [
+            ("/data/adb/.config/XCaxs/API/current_profile", "/data/data/zx.xcaxs/API/current_profile"),
+            ("/data/adb/.config/XCaxs/API/gameinfo", "/data/data/zx.xcaxs/API/gameinfo"),
+            ("/data/adb/.config/XCaxs/API/current_modes", "/data/data/zx.xcaxs/API/current_modes"),
+            ("/data/adb/.config/XCaxs/API/record_state", "/data/data/zx.xcaxs/API/record_state"),
+            ("/data/adb/.config/XCaxs/API/current_fps", "/data/data/zx.xcaxs/API/current_fps"),
+            ("/data/adb/.config/XCaxs/app_status", "/data/data/zx.xcaxs/API/app_status"),
+            ("/data/adb/.config/XCaxs/gamelist/xcaxsApplist.json", "/data/data/zx.xcaxs/API/xcaxsApplist.json"),
+        ];
+        for (src, dst) in &mirror_pairs {
+            if let Ok(content) = std::fs::read_to_string(src) {
+                let _ = crate::io::write2file(dst, false, false, &content);
+            }
         }
+        chmod("/data/data/zx.xcaxs/API", 0o777);
+        chmodg("/data/data/zx.xcaxs/API/*", 0o644);
     }
-    chmod("/data/data/zx.xcaxs/API", 0o777);
-    chmodg("/data/data/zx.xcaxs/API/*", 0o644);
     chmodg("/data/adb/.config/XCaxs/API/*", 0o644);
 
     for node in &cpu_nodes {

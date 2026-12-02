@@ -36,8 +36,7 @@ BOOTCOUNT=$(( BOOTCOUNT + 1))
 
 if [ ! -f "/data/adb/modules/XCaxs/explicit_I_want_a_bootloop" ] && [ "$BOOTCOUNT" -gt 1 ]; then
     touch "$MODDIR/disable"
-    rm "$MODDIR/count.sh"
-    rm /data/adb/service.d/.xcaxs_cleanup.sh
+    rm -f "$MODDIR/count.sh"
     string="description=anti-bootloop triggered. module disabled. enable to activate."
     sed -i "s/^description=.*/$string/g" "$MODDIR/module.prop"
     exit 1
@@ -53,14 +52,10 @@ fi
 # KSU Run Stop in Emulated Soft Reboot, but our daemon is running as detached process, making ksu failed to kill the daemon
 # So we have to kill it here...
 # Clear old process
-for p in $(/system/bin/toybox pidof sys.xcaxs-service); do
-    kill -TERM "$p" 2>/dev/null
-done
-for p in $(/system/bin/toybox pidof sys.xcaxs-appmonitoring); do
-    kill -TERM "$p" 2>/dev/null
-done
-for p in $(/system/bin/toybox pidof sys.xcaxs-fpsclient); do
-    kill -TERM "$p" 2>/dev/null
+for proc_name in sys.xcaxs-service sys.xcaxs-appmonitoring sys.xcaxs-rianixiathermalcore; do
+    for p in $(/system/bin/toybox pidof "$proc_name"); do
+        kill -TERM "$p" 2>/dev/null
+    done
 done
 
 # Make sure we removed the old .lock file

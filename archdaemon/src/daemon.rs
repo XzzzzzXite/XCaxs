@@ -231,20 +231,21 @@ pub fn main_daemon() -> c_int {
         if crate::core::java_daemon_died() {
             log_fatal!("daemon", "java companion lock released, stopping daemon");
             recorder.finalize(&mut ctx, crate::recorder::StopReason::DaemonStop);
+            cleanup_on_exit(&mut ctx);
             notify("Daemon Error", "Java companion daemon crashed. Stopping XCaxs.", false, 0, None);
-            set("sys.xcaxs.service", "");
-            set("sys.xcaxs.state", "stopped");
             break;
         }
 
         if should_exit {
             recorder.finalize(&mut ctx, crate::recorder::StopReason::DaemonStop);
+            cleanup_on_exit(&mut ctx);
             break;
         }
 
         if crate::util::exit_signal() {
             log_info!("daemon", "shutdown signal received, finalizing recorder");
             recorder.finalize(&mut ctx, crate::recorder::StopReason::DaemonStop);
+            cleanup_on_exit(&mut ctx);
             break;
         }
 
@@ -595,6 +596,24 @@ pub fn main_daemon() -> c_int {
         unsafe { libc::close(inotify_fd) };
     }
     0
+}
+
+/// Restore active per-session system state (game resolution/FPS override,
+/// standby bypass charging, DND, refresh rate, renderer) before stopping.
+fn cleanup_on_exit(ctx: &mut DaemonContext) {
+    if ctx.render.resolution_applied {
+        if let Some(pkg) = ctx.game.gamestart.clone() {
+            restore_resolution_target(ctx, &pkg);
+        }
+    }
+    if ctx.bypass.bypass_applied {
+        crate::bypass::disable_bypass(ctx);
+        ctx.bypass.bypass_applied = false;
+    }
+    restore_per_app_overrides(ctx);
+    let _ = systemv("pkill -TERM -f sys.xcaxs-rianixiathermalcore >/dev/null 2>&1");
+    set("sys.xcaxs.service", "");
+    set("sys.xcaxs.state", "stopped");
 }
 
 fn restart_target_app_inner(pkg: &str) {

@@ -39,6 +39,11 @@ use std::time::Duration;
 // ---------------------------------------------------------------------------
 
 const AZENITH_PROPERTIES: &str = "persist.sys.azenith";
+const XCAXS_PROPERTIES: &str = "persist.sys.xcaxs.";
+
+fn has_legacy_prop_prefix(name: &str) -> bool {
+    name.starts_with(AZENITH_PROPERTIES) || name.starts_with(XCAXS_PROPERTIES)
+}
 
 const VALID_AZENITH_PROPS: [&str; 48] = [
     "persist.sys.xcaxs.custom_default_balanced_IO",
@@ -107,7 +112,7 @@ extern "C" fn collect_all_azenith_props_read_cb(
     }
     let pending: &mut Vec<(String, String)> = unsafe { &mut *(cookie as *mut Vec<(String, String)>) };
     let name_str = unsafe { CStr::from_ptr(name) }.to_string_lossy();
-    if !name_str.starts_with(AZENITH_PROPERTIES) {
+    if !has_legacy_prop_prefix(&name_str) {
         return;
     }
     let val_str = if value.is_null() {
@@ -372,7 +377,7 @@ pub fn load_initial_config_files(ctx: &mut DaemonContext) {
 }
 
 fn is_stale_azenith_prop(name: &str) -> bool {
-    name.starts_with(AZENITH_PROPERTIES)
+    has_legacy_prop_prefix(name)
         && !VALID_AZENITH_PROPS.iter().any(|&p| name == p)
 }
 

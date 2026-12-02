@@ -666,8 +666,11 @@ pub fn mirror_to_app_api(mirror_path: &Path, bytes: &[u8]) {
         return;
     };
 
-    // Only mirror if the manager app data directory exists (or if we can create API dir inside it)
-    let app_meta = fs::metadata(app_data_dir).ok();
+    // Only mirror if the manager app data directory already exists so we never
+    // pre-create a root-owned `/data/data/zx.xcaxs` directory before APK install.
+    let Ok(meta) = fs::metadata(app_data_dir) else {
+        return;
+    };
     let _ = fs::create_dir_all(api_dir);
     chmod_c(api_dir, 0o777);
 
@@ -675,20 +678,19 @@ pub fn mirror_to_app_api(mirror_path: &Path, bytes: &[u8]) {
         return;
     }
 
-    // Inherit uid/gid and SELinux label from `/data/data/zx.xcaxs` when available
+    // Inherit uid/gid and SELinux label from `/data/data/zx.xcaxs`
     // so the unprivileged manager process can read `API/config.json` under strict SELinux.
-    if let Some(meta) = app_meta {
-        let uid = meta.uid();
-        let gid = meta.gid();
-        if let Some(s) = mirror_path.to_str() {
+    let uid = meta.uid();
+    let gid = meta.gid();
+    for path in [api_dir, mirror_path] {
+        if let Some(s) = path.to_str() {
             if let Ok(c) = CString::new(s) {
                 unsafe {
                     libc::chown(c.as_ptr(), uid, gid);
                 }
             }
         }
-        copy_selinux_context(app_data_dir, api_dir);
-        copy_selinux_context(app_data_dir, mirror_path);
+        copy_selinux_context(app_data_dir, path);
     }
     chmod_c(mirror_path, 0o644);
 }
@@ -845,7 +847,9 @@ mod tests {
 
         let cfg_path = dir.join("config.json");
         let lock_path = dir.join(".config.lock");
-        let mirror_dir = dir.join("app_data").join("API");
+        let app_data_dir = dir.join("app_data");
+        fs::create_dir_all(&app_data_dir).unwrap();
+        let mirror_dir = app_data_dir.join("API");
         let mirror_path = mirror_dir.join("config.json");
 
         let updated = update_at(&cfg_path, &lock_path, Some(&mirror_path), |c| {
@@ -864,6 +868,20 @@ mod tests {
 
         let mirrored = try_load_from(&mirror_path).unwrap();
         assert_eq!(mirrored, updated);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn mirror_skipped_when_app_data_absent() {
+        let dir = std::env::temp_dir().join(format!("azenith_nomirror_test_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+
+        let app_data_dir = dir.join("missing_app_data");
+        let mirror_path = app_data_dir.join("API").join("config.json");
+        mirror_to_app_api(&mirror_path, b"{}");
+        assert!(!app_data_dir.exists());
 
         let _ = fs::remove_dir_all(&dir);
     }

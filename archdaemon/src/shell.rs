@@ -173,7 +173,6 @@ pub fn execute_direct(path: &str, arg0: &str, args: &[&str]) -> Option<String> {
     for a in args {
         argv.push(std::ffi::CString::new(*a).unwrap());
     }
-    argv.push(std::ffi::CString::new("").unwrap());
 
     let mut c_ptrs: Vec<*const c_char> = argv.iter().map(|a| a.as_ptr()).collect();
     c_ptrs.push(std::ptr::null());

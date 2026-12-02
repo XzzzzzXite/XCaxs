@@ -29,8 +29,8 @@ need_integrity=(
 )
 
 # Version info
-version="$(cat version)"
-version_type="$(cat version_type | tr -d '\n\r ')" # Hapus spasi/newline agar presisi
+version="$(tr -d '\n\r ' < version)"
+version_type="$(tr -d '\n\r ' < version_type)" # Hapus spasi/newline agar presisi
 version_code="$(git rev-list HEAD --count)"
 release_code="$(git rev-list HEAD --count)-$(git rev-parse --short HEAD)-$version_type"
 sed -i "s/version=.*/version=$version ($release_code)/" mainfiles/module.prop

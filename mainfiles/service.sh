@@ -36,11 +36,13 @@ if [ -f "$MODDIR/reboot" ]; then
     rm -f "$MODDIR/reboot"
 fi
 
-# Create Cleanup Files
-if [ ! -f /data/adb/service.d/.xcaxs_cleanup.sh ]; then
-  mkdir -p /data/adb/service.d
-  cat "$MODDIR/cleanup.sh" > /data/adb/service.d/.xcaxs_cleanup.sh
-  chmod +x /data/adb/service.d/.xcaxs_cleanup.sh
+# Create / refresh cleanup script in service.d
+if [ -f "$MODDIR/cleanup.sh" ]; then
+  if [ ! -f /data/adb/service.d/.xcaxs_cleanup.sh ] || ! cmp -s "$MODDIR/cleanup.sh" /data/adb/service.d/.xcaxs_cleanup.sh; then
+    mkdir -p /data/adb/service.d
+    cat "$MODDIR/cleanup.sh" > /data/adb/service.d/.xcaxs_cleanup.sh
+    chmod 0755 /data/adb/service.d/.xcaxs_cleanup.sh
+  fi
 fi
 
 # Refresh AZenith daemon state

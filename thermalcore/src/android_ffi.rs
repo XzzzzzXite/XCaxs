@@ -74,7 +74,7 @@ impl Logger {
             CString::new("invalid log message").unwrap()
         );
         unsafe {
-            __android_log_print(level, self.tag.as_ptr(), c_msg.as_ptr());
+            __android_log_print(level, self.tag.as_ptr(), c"%s".as_ptr(), c_msg.as_ptr());
         }
     }
 

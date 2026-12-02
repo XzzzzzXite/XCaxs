@@ -193,7 +193,6 @@ pub fn restartservice() {
     let _ = systemv("pkill -9 -f sys.xcaxs-rianixiathermalcore");
     let _ = systemv("pkill -9 -f sys.xcaxs-service");
     let _ = systemv("pkill -9 -f sys.xcaxs-appmonitoring");
-    let _ = systemv("pkill -9 -f sys.xcaxs-fpsclient");
 
     setprop("sys.xcaxs.state", "stopped");
 

@@ -16,40 +16,73 @@
 # limitations under the License.
 #
 
-q() {
-    pkill -9 -f "$1"
+q_term() {
+    for p in $(/system/bin/toybox pidof "$1" 2>/dev/null); do
+        kill -TERM "$p" 2>/dev/null
+    done
 }
 
-resetprop | awk -F'[][]' '/persist\.sys\.azenith/ {print $2}' | while read -r prop; do
-    resetprop -p --delete "$prop"
+q_kill() {
+    pkill -9 -f "$1" 2>/dev/null
+}
+
+# Give archdaemon a brief window to restore resolution, DND, renderer, and bypass state cleanly
+q_term sys.xcaxs-service
+i=0
+while [ "$i" -lt 20 ]; do
+    [ -z "$(/system/bin/toybox pidof sys.xcaxs-service 2>/dev/null)" ] && break
+    sleep 0.1
+    i=$((i + 1))
+done
+
+q_kill sys.xcaxs-rianixiathermalcore
+q_kill sys.xcaxs-service
+q_kill sys.xcaxs-appmonitoring
+
+# Fallback recovery if bypass charging or DND remained active
+BIN_SVC="/data/adb/modules/XCaxs/system/bin/sys.xcaxs-service"
+[ -x "$BIN_SVC" ] && "$BIN_SVC" --restorepending >/dev/null 2>&1
+if [ -f "/data/adb/.config/XCaxs/daemon_state" ] && grep -q "dnd_enabled=1" "/data/adb/.config/XCaxs/daemon_state" && grep -q "saved_zen_mode=0" "/data/adb/.config/XCaxs/daemon_state"; then
+    cmd notification set_dnd off >/dev/null 2>&1
+fi
+
+resetprop | awk -F'[][]' '/persist\.sys\.(azenith|xcaxs)/ {print $2}' | while read -r prop; do
+    resetprop -p --delete "$prop" 2>/dev/null
 done
 
 for prop in sys.xcaxs.state sys.xcaxs.service sys.xcaxs.litemode; do
     resetprop --delete "$prop" 2>/dev/null
 done
 
-for prop in persist.sys.rynx.learning_enabled persist.sys.rynx.thermalcore-bigdata.path; do
-    resetprop -p --delete "$prop"
+for prop in \
+    persist.sys.rynx.learning_enabled \
+    persist.sys.rynx.thermalcore-bigdata.path \
+    persist.sys.rianixia.learning_enabled \
+    persist.sys.rianixia.thermalcore-bigdata.path \
+    persist.vendor.display.refresh_rate \
+    persist.sys.display.refresh_rate; do
+    resetprop -p --delete "$prop" 2>/dev/null
 done
 
 rm -rf \
     "/data/adb/.config/XCaxs" \
     "/data/XCaxs" \
-    "/data/data/zx.xcaxs"
-: > "/data/adb/modules/XCaxs/remove"
+    "/data/data/zx.xcaxs" \
+    "/cache/sys" \
+    "/cache/proc"
+rm -f \
+    "/data/local/tmp/XCaxs_install.apk" \
+    "/data/local/tmp/install_log.txt" \
+    "/data/local/tmp/action_install_log.txt"
 
-q sys.xcaxs-rianixiathermalcore
-q sys.xcaxs-service
-q sys.xcaxs-appmonitoring
-q sys.xcaxs-fpsclient
-        
+[ -d "/data/adb/modules/XCaxs" ] && : > "/data/adb/modules/XCaxs/remove"
+
+for dir in "/data/adb/ap/bin" "/data/adb/ksu/bin"; do
+    if [ -d "$dir" ]; then
+        [ -e "$dir/zx" ] || [ -L "$dir/zx" ] && rm -f "$dir/zx"
+        find "$dir" -maxdepth 1 -name "sys.xcaxs-*" -exec rm -f {} +
+    fi
+done
+
 pm uninstall zx.xcaxs >/dev/null 2>&1 &
-
-for dir in "/data/adb/ap/bin" "/data/adb/ksu/bin"; do
-    [ -d "$dir/zx" ] && rm -rf "$dir/zx"
-done
-
-for dir in "/data/adb/ap/bin" "/data/adb/ksu/bin"; do
-    [ -d "$dir" ] && find "$dir" -name "sys.xcaxs-*" -exec rm -f {} +
-done
 

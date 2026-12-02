@@ -450,7 +450,7 @@ class TweakViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             ConfigUtils.set("custom_performance_cpu_gov", selectedGov)
             val currentProfile = RootUtils.readRootFile("/data/adb/.config/XCaxs/API/current_profile")
-            if (currentProfile == "3") {
+            if (currentProfile == "1") {
                 Shell.cmd("/data/adb/modules/XCaxs/system/bin/sys.xcaxs-profilesettings setsgov $selectedGov").exec()
             }
         }

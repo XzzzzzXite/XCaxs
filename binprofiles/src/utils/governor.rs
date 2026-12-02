@@ -149,7 +149,7 @@ pub fn init_io_scheduler() {
 
     if io_path.is_empty() {
         log_warn("io", "no block device with scheduler found");
-        std::process::exit(1);
+        return;
     }
 
     let sched_file = format!("{}/scheduler", io_path);

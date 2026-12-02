@@ -1,0 +1,4 @@
+*.sh text eol=lf
+mainfiles/META-INF/com/google/android/update-binary text eol=lf
+version text eol=lf
+version_type text eol=lf
