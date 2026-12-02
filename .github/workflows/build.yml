@@ -379,6 +379,8 @@ jobs:
     needs: [check-flag, build-rust, build-sysdaemon, build-manager]
     if: needs.check-flag.outputs.compile_apk != 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6.0.2
@@ -441,6 +443,23 @@ jobs:
           name: xcaxs-module-zip
           path: "${{ steps.compileZip.outputs.zipName }}"
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(tr -d '\n\r ' < version)
+          V_TYPE=$(tr -d '\n\r ' < version_type)
+          REV_COUNT=$(git rev-list HEAD --count)
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          TAG="XCaxs-${VERSION}-${REV_COUNT}-${SHORT_SHA}"
+          ZIP_FILE="${{ steps.compileZip.outputs.zipName }}"
+          APK_FILE=$(find "manager/app/build/outputs/apk/${{ env.APK_SUBDIR }}" -name "*.apk" | head -n 1)
+          gh release create "$TAG" "$ZIP_FILE" ${APK_FILE:+"$APK_FILE"} \
+            --title "XCaxs ${VERSION} (${REV_COUNT}-${SHORT_SHA}-${V_TYPE})" \
+            --notes "Automated build for commit ${SHORT_SHA}." \
+            --latest
 
       - name: Upload To Telegram
         env:
